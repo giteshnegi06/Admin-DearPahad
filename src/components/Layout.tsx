@@ -7,16 +7,17 @@ import { api } from "../app/api";
 import { signedOut } from "../app/session";
 import { useAppDispatch, useMe } from "../app/store";
 import { useLive } from "../app/useLive";
+import { useNews, useReadOnVisit } from "../app/useNews";
 import { ago, storeUrl } from "../lib/format";
 import { Button, Input } from "./ui";
 
 const links = [
   { to: "/", label: "Overview", icon: LayoutDashboard },
-  { to: "/orders", label: "Orders", icon: ShoppingCart, count: "orders" },
-  { to: "/inventory", label: "Inventory", icon: Boxes, count: "stock" },
+  { to: "/orders", label: "Orders", icon: ShoppingCart, count: "orders", todo: "To pack or to ship" },
+  { to: "/inventory", label: "Inventory", icon: Boxes, count: "stock", todo: "Low or sold out" },
   { to: "/products", label: "Products", icon: Package },
   { to: "/categories", label: "Categories", icon: Tags },
-  { to: "/returns", label: "Returns", icon: MessageSquareWarning, count: "returns" },
+  { to: "/returns", label: "Returns", icon: MessageSquareWarning, count: "returns", todo: "To answer" },
   { to: "/customers", label: "Customers", icon: Users },
   { to: "/notifications", label: "Notifications", icon: Bell },
   { to: "/settings", label: "Settings", icon: Settings },
@@ -24,6 +25,9 @@ const links = [
 
 export default function Layout() {
   useLive();
+  useReadOnVisit();
+  const { countIn } = useNews();
+  const { data: unread = 0 } = api.useUnreadQuery();
   const me = useMe();
   const dispatch = useAppDispatch();
   const [logout] = api.useLogoutMutation();
@@ -35,6 +39,7 @@ export default function Layout() {
     stock: data && data.stock.low + data.stock.out,
     returns: data?.openReturns,
   };
+  const newIn = (to: string) => (to === "/notifications" ? unread : countIn(to));
   useEffect(() => {
     setOpen(false);
     window.scrollTo(0, 0);
@@ -45,10 +50,10 @@ export default function Layout() {
   return (
     <>
       <div aria-hidden className="backdrop no-print" />
-      <div className="lg:m-3 lg:grid lg:min-h-[calc(100dvh-24px)] lg:grid-cols-[216px_1fr] lg:gap-3 lg:rounded-[36px] lg:border lg:border-white/80 lg:p-3 print:m-0 print:block print:border-0 print:p-0">
+      <div className="lg:m-3 lg:grid lg:min-h-[calc(100dvh-24px)] lg:grid-cols-[232px_1fr] lg:gap-3 lg:rounded-[36px] lg:border lg:border-white/80 lg:p-3 print:m-0 print:block print:border-0 print:p-0">
         {open && <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="fixed inset-0 z-30 bg-forest/40 backdrop-blur-xs lg:hidden" />}
         <aside
-          className={`no-print glass fixed inset-y-3 left-3 z-40 flex w-56 flex-col gap-5 overflow-y-auto rounded-[28px] p-3 pt-5 transition-transform max-lg:bg-ivory lg:sticky lg:top-6 lg:h-[calc(100dvh-48px)] lg:w-auto lg:translate-x-0 ${open ? "" : "-translate-x-[calc(100%+12px)] max-lg:invisible"}`}
+          className={`no-print glass fixed inset-y-3 left-3 z-40 flex w-60 flex-col gap-5 overflow-y-auto rounded-[28px] p-3 pt-5 transition-transform max-lg:bg-ivory lg:sticky lg:top-6 lg:h-[calc(100dvh-48px)] lg:w-auto lg:translate-x-0 ${open ? "" : "-translate-x-[calc(100%+12px)] max-lg:invisible"}`}
         >
           <Link to="/" className="px-2.5">
             <img src="/logo-primary-hd.svg" alt="Dear Pahad" className="h-9" />
@@ -63,11 +68,14 @@ export default function Layout() {
                   `flex h-11 shrink-0 items-center gap-3 rounded-full px-3.5 font-semibold transition-colors ${isActive ? "bg-forest text-white shadow-[0_6px_18px_rgb(27_46_33/0.28)]" : "text-umber hover:bg-white/80 hover:text-ink"}`
                 }
               >
-                <Icon className="size-4.5" strokeWidth={1.75} />
+                <Icon className="size-4.5 shrink-0" strokeWidth={1.75} />
                 {label}
-                {"count" in link && Boolean(counts[link.count]) && (
-                  <span className={`ml-auto min-w-6 rounded-full px-1.5 text-center text-xs leading-5 font-bold ${link.count === "stock" && data?.stock.out ? "bg-rust text-white" : "bg-[#e9b872] text-forest"}`}>{counts[link.count]}</span>
-                )}
+                <span className="ml-auto flex shrink-0 gap-1 text-center text-xs leading-5 font-bold whitespace-nowrap">
+                  {newIn(to) > 0 && <span className="rounded-full bg-rust px-2 text-white">{newIn(to) > 99 ? "99+" : newIn(to)}{to !== "/notifications" && " new"}</span>}
+                  {"count" in link && Boolean(counts[link.count]) && (
+                    <span title={link.todo} className="min-w-6 rounded-full bg-[#e9b872] px-1.5 text-forest">{counts[link.count]}</span>
+                  )}
+                </span>
               </NavLink>
             ))}
           </nav>
@@ -97,8 +105,9 @@ export default function Layout() {
 
         <div className="min-w-0">
           <header className="no-print sticky top-0 z-20 flex items-center gap-2 p-3 before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:-z-1 before:h-22 before:mask-linear-[black_55%,transparent] before:backdrop-blur-md sm:gap-3 lg:top-3">
-            <button type="button" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(true)} className="glass flex size-11 shrink-0 items-center justify-center rounded-full lg:hidden">
+            <button type="button" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(true)} className="glass relative flex size-11 shrink-0 items-center justify-center rounded-full lg:hidden">
               <Menu className="size-5" />
+              {unread > 0 && <span className="absolute top-0.5 right-0.5 size-2.5 rounded-full bg-rust" />}
             </button>
             <GlobalSearch />
             <span className="glass ml-auto hidden h-11 items-center gap-2 rounded-full px-4 font-semibold whitespace-nowrap xl:flex">

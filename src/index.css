@@ -153,6 +153,19 @@ dialog::backdrop {
   body {
     background: white;
   }
+  /* Without a page margin the browser adds no date and address of its own. The slip brings the margin, on every page. */
+  .slip {
+    page: slip;
+    display: flex;
+    flex-direction: column;
+    min-height: 296mm;
+    padding: 12mm 14mm;
+    box-decoration-break: clone;
+  }
+}
+@page slip {
+  size: A4;
+  margin: 0;
 }
 @media (prefers-reduced-motion: reduce) {
   * {

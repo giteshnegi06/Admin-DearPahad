@@ -182,8 +182,11 @@ export function SearchBox({ value, onChange, placeholder }: { value: string; onC
   );
 }
 
-export const Tabs = ({ options, value, onChange }: { options: { value: string; label: string; count?: number }[]; value: string; onChange: (value: string) => void }) => (
-  <div className="flex max-w-full gap-0.5 self-start overflow-x-auto rounded-full [scrollbar-width:none] bg-forest/7 p-1" role="group" aria-label="Filter">
+/** Beside something this person has not opened yet. */
+export const NewTag = () => <span className="ml-2 inline-block rounded-full bg-rust px-2 text-xs leading-5 font-bold text-white">New</span>;
+
+export const Tabs = ({ options, value, onChange }: { options: { value: string; label: string; count?: number; isNew?: boolean }[]; value: string; onChange: (value: string) => void }) => (
+  <div className="relative flex max-w-full gap-0.5 self-start overflow-x-auto rounded-full [scrollbar-width:none] bg-forest/7 p-1" role="group" aria-label="Filter">
     {options.map((option) => (
       <button
         key={option.value}
@@ -194,8 +197,10 @@ export const Tabs = ({ options, value, onChange }: { options: { value: string; l
       >
         {option.label}
         {Boolean(option.count) && (
-          <span className={`rounded-full px-1.5 text-xs ${option.value === value ? "bg-white/20" : "bg-forest/10"}`}>{option.count}</span>
+          <span className={`rounded-full px-1.5 text-xs ${option.isNew ? "bg-rust font-bold text-white" : option.value === value ? "bg-white/20" : "bg-forest/10"}`}>{option.count}</span>
         )}
+        {option.isNew && !option.count && <span className="size-2 rounded-full bg-rust" />}
+        {option.isNew && <span className="sr-only">(new)</span>}
       </button>
     ))}
   </div>

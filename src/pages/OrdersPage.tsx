@@ -1,7 +1,9 @@
 import { Link } from "react-router";
 import { api } from "../app/api";
+import type { Notice } from "../app/types";
+import { useNews } from "../app/useNews";
 import DateInput from "../components/DateInput";
-import { Badge, Card, DownloadButton, Load, methodTexts, OrderBadge, PageHead, Pager, PaymentBadge, SearchBox, Table, Tabs, useFilters } from "../components/ui";
+import { Badge, Card, DownloadButton, Load, methodTexts, NewTag, OrderBadge, PageHead, Pager, PaymentBadge, SearchBox, Table, Tabs, useFilters } from "../components/ui";
 import { dayTime, rupees } from "../lib/format";
 
 const views = [
@@ -9,7 +11,16 @@ const views = [
   ["transit", "On the way"], ["delivered", "Delivered"], ["refund", "Refund due"], ["closed", "Cancelled & returned"],
 ] as const;
 
+/** The tab where the order of a message is now. */
+const viewOf = ({ type, body }: Notice) =>
+  ({
+    order_cancelled: "closed", order_ready: "pack", stock_shortage: "waiting",
+    new_order: body.includes("waiting for payment") ? "payment" : body.includes("waiting for stock") ? "waiting" : "pack",
+  })[type];
+
 export default function OrdersPage() {
+  const news = useNews();
+  const newViews = new Set(news.list.map(viewOf));
   const { get, page, set } = useFilters();
   const filters = { q: get("q"), view: get("view"), from: get("from"), to: get("to") };
   const query = api.useOrdersQuery({ ...filters, page });
@@ -25,7 +36,7 @@ export default function OrdersPage() {
           <Tabs
             value={filters.view}
             onChange={(view) => set({ view })}
-            options={views.map(([value, label]) => ({ value, label, count: value ? meta?.counts?.[value] : undefined }))}
+            options={views.map(([value, label]) => ({ value, label, count: value ? meta?.counts?.[value] : undefined, isNew: newViews.has(value) && Boolean(meta?.counts?.[value]) }))}
           />
           <div className="flex flex-wrap items-center gap-2">
             <SearchBox value={filters.q} onChange={(q) => set({ q })} placeholder="Number, name, phone, email" />
@@ -42,6 +53,7 @@ export default function OrdersPage() {
                   <Link to={`/orders/${order.id}`} className="font-bold hover:underline">
                     {order.number}
                   </Link>
+                  {news.of(`/orders/${order.id}`) && <NewTag />}
                 </td>
                 <td>
                   {order.customer}

@@ -1,4 +1,4 @@
-import { ArrowUpRight, Boxes, LayoutGrid, MessageSquareWarning, PackageX, TriangleAlert, Undo2 } from "lucide-react";
+import { ArrowUpRight, Boxes, LayoutGrid, MessageSquareWarning, PackageX, ShoppingBag, TriangleAlert, Undo2 } from "lucide-react";
 import { type CSSProperties, type PointerEvent, type ReactNode, useState } from "react";
 import { Link } from "react-router";
 import { api } from "../app/api";
@@ -242,6 +242,7 @@ function Shelf({ data: { stock, orders, openReturns, topProducts, sales }, produ
     { icon: Undo2, count: orders.refund, text: "Refunds to pay", to: "/orders?view=refund" },
   ];
   const most = Math.max(...topProducts.map(({ packs }) => packs));
+  const average = Math.round(sales.period.revenue / Math.max(sales.period.orders, 1));
   return (
     <section aria-label="Stock and sales" className="glass flex flex-col gap-3 rounded-3xl p-3 md:col-span-2 xl:col-span-8">
       <ul className="grid grid-cols-2 gap-1 lg:grid-cols-4">
@@ -259,18 +260,18 @@ function Shelf({ data: { stock, orders, openReturns, topProducts, sales }, produ
           </li>
         ))}
       </ul>
-      <div className="relative isolate grid flex-1 gap-x-8 gap-y-6 overflow-hidden rounded-[20px] bg-forest p-5 text-white before:absolute before:inset-0 before:-z-1 before:bg-[url(/ridge.webp)] before:bg-[length:900px_auto] before:bg-bottom before:bg-no-repeat before:opacity-10 md:grid-cols-[1.4fr_1fr]">
-        <div>
-          <h2 className="font-serif text-xl leading-tight font-bold">What sells</h2>
+      <div className="relative isolate grid flex-1 gap-x-10 gap-y-7 overflow-hidden rounded-[20px] bg-forest p-5 text-white before:absolute before:inset-0 before:-z-1 before:bg-[url(/ridge.webp)] before:bg-cover before:bg-bottom before:opacity-12 before:[mask-image:linear-gradient(to_top,black,transparent_70%)] md:grid-cols-[1.4fr_1fr]">
+        <div className="flex flex-col">
+          <DarkTitle title="What sells" note={`Last ${sales.days.length} days`} />
           {topProducts.length ? (
-            <ol className="mt-3 flex flex-col gap-3">
+            <ol className="mt-4 flex flex-col gap-3.5">
               {topProducts.map(({ name, size, packs, revenue }) => (
                 <li key={name + size} className="flex items-center gap-3">
-                  <Thumb src={productOf(name)?.image ?? null} className="size-10 bg-white/12!" />
+                  <Thumb src={productOf(name)?.image ?? null} className="size-11 bg-white/12!" />
                   <div className="min-w-0 flex-1">
                     <p className="flex justify-between gap-3">
-                      <span className="truncate">
-                        <strong>{name}</strong> <span className="text-white/75">{size}</span>
+                      <span className="flex min-w-0 gap-1">
+                        <strong className="truncate">{name}</strong> <span className="shrink-0 text-white/75">{size}</span>
                       </span>
                       <span className="shrink-0 tabular-nums">
                         {plural(packs, "pack")} <span className="text-white/75">· {rupees(revenue)}</span>
@@ -284,15 +285,23 @@ function Shelf({ data: { stock, orders, openReturns, topProducts, sales }, produ
               ))}
             </ol>
           ) : (
-            <p className="mt-3 text-white/75">No sales in this time</p>
+            <p className="mt-4 text-white/75">No sales in this time</p>
           )}
+          <dl className="mt-auto grid grid-cols-2 gap-2 pt-6">
+            {[
+              { icon: ShoppingBag, name: "Average order", amount: average },
+              { icon: LayoutGrid, name: "Stock value", amount: stock.value },
+            ].map(({ icon: Icon, name, amount }) => (
+              <div key={name} className="rounded-2xl bg-white/9 px-3.5 py-2.5">
+                <dt className="flex items-center gap-1.5 text-xs text-white/75">
+                  <Icon className="size-3.5" /> {name}
+                </dt>
+                <dd className="mt-0.5 text-lg leading-tight font-bold tabular-nums">{rupees(amount)}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
-        <div className="flex flex-col">
-          <WeekChart days={sales.days.slice(-7)} />
-          <p className="mt-4 flex items-center gap-2 border-t border-white/20 pt-3 text-white/75">
-            <LayoutGrid className="size-4" /> Stock value <strong className="text-white">{rupees(stock.value)}</strong>
-          </p>
-        </div>
+        <WeekChart days={sales.days.slice(-7)} />
       </div>
     </section>
   );
@@ -307,28 +316,35 @@ function niceTop(value: number) {
   return [1, 2, 4, 5, 10].map((factor) => factor * step).find((top) => top >= value)!;
 }
 
-/** Orders per day as stacks of small bars. Seven numbers fit above them, so nothing has to be pointed at. */
+const DarkTitle = ({ title, note }: { title: string; note: string }) => (
+  <div className="flex items-baseline justify-between gap-3">
+    <h2 className="font-serif text-xl leading-tight font-bold">{title}</h2>
+    <p className="text-xs text-white/75">{note}</p>
+  </div>
+);
+
+/** Orders per day. The pale track shows the full height, so a quiet day does not look like a gap. */
 function WeekChart({ days }: { days: Day[] }) {
   const most = Math.max(...days.map(({ orders }) => orders), 1);
+  const total = days.reduce((sum, { orders }) => sum + orders, 0);
   return (
-    <figure className="flex flex-1 flex-col">
-      <figcaption className="font-serif text-xl leading-tight font-bold">Orders this week</figcaption>
-      <ol className="mt-3 flex min-h-32 flex-1 gap-2">
-        {days.map(({ day, orders }) => (
-          <li key={day} className="flex flex-1 flex-col items-center gap-1.5">
-            <span className="flex w-full max-w-8 flex-1 flex-col justify-end gap-1">
-              <span className="text-center text-xs font-bold tabular-nums">{orders}</span>
-              <span
-                aria-hidden
-                className="w-full rounded-t-sm bg-[repeating-linear-gradient(to_top,var(--color-ivory)_0_5px,transparent_5px_8px)]"
-                style={{ height: `${(orders / most) * 80}%` }}
-              />
-            </span>
-            <span className="text-xs text-white/75">{weekday(day)}</span>
-          </li>
-        ))}
+    <section aria-label="Orders this week" className="flex flex-col">
+      <DarkTitle title="Orders this week" note={plural(total, "order")} />
+      <ol className="mt-4 flex min-h-44 flex-1 gap-2">
+        {days.map(({ day, orders }, index) => {
+          const isToday = index === days.length - 1;
+          return (
+            <li key={day} className="flex flex-1 flex-col items-center gap-1.5 text-xs">
+              <span className={`tabular-nums ${orders ? "font-bold" : "text-white/60"}`}>{orders}</span>
+              <span aria-hidden className="flex w-full max-w-9 flex-1 items-end overflow-hidden rounded-xl bg-white/9">
+                <span className={`w-full rounded-xl ${isToday ? "bg-[#e9b872]" : "bg-ivory"}`} style={{ height: `${(orders / most) * 100}%` }} />
+              </span>
+              <span className={isToday ? "font-bold" : "text-white/75"}>{isToday ? "Today" : weekday(day)}</span>
+            </li>
+          );
+        })}
       </ol>
-    </figure>
+    </section>
   );
 }
 

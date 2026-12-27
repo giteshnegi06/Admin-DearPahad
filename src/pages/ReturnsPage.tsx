@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { api } from "../app/api";
+import { useNews } from "../app/useNews";
 import type { ReturnRequest, ReturnStatus } from "../app/types";
-import { Badge, Button, Card, Dialog, Field, Load, PageHead, Pager, Table, Tabs, Textarea, type Tone, useAction, useFilters } from "../components/ui";
+import { Badge, Button, Card, Dialog, Field, Load, NewTag, PageHead, Pager, Table, Tabs, Textarea, type Tone, useAction, useFilters } from "../components/ui";
 import { dayTime, rupees } from "../lib/format";
 
 const statusTexts: Record<ReturnStatus, [string, Tone]> = {
@@ -11,6 +12,7 @@ const statusTexts: Record<ReturnStatus, [string, Tone]> = {
 
 export default function ReturnsPage() {
   const { id } = useParams();
+  const news = useNews();
   const navigate = useNavigate();
   const { get, page, set } = useFilters();
   const query = api.useReturnsQuery({ status: get("status"), page });
@@ -23,14 +25,16 @@ export default function ReturnsPage() {
           <Tabs
             value={get("status")}
             onChange={(status) => set({ status })}
-            options={[{ value: "", label: "All" }, ...Object.entries(statusTexts).map(([value, [label]]) => ({ value, label }))]}
+            options={[{ value: "", label: "All" }, ...Object.entries(statusTexts).map(([value, [label]]) => ({ value, label, isNew: value === "requested" && news.countIn("/returns") > 0 }))]}
           />
         </div>
         <Load query={query} empty={!items.length && "No reports. Customers can report a problem within 48 hours after delivery."}>
           <Table columns={["Order", "Customer", "Problem", "Wants", "Status", { label: "Reported", right: true }]}>
             {items.map((request) => (
               <tr key={request.id} className="hover:bg-linen">
-                <td><Link to={`/returns/${request.id}`} className="font-bold hover:underline">{request.orderNumber}</Link></td>
+                <td><Link to={`/returns/${request.id}`} className="font-bold hover:underline">{request.orderNumber}</Link>
+                  {news.of(`/returns/${request.id}`) && <NewTag />}
+                </td>
                 <td>{request.customer}</td>
                 <td>{request.reasonText}</td>
                 <td>{request.wanted === "refund" ? "Refund" : "Replacement"}</td>

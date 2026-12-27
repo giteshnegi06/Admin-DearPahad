@@ -3,6 +3,7 @@ import { type ReactNode, useState } from "react";
 import { Link, useParams } from "react-router";
 import { api } from "../app/api";
 import type { Address, Order, OrderStatus } from "../app/types";
+import PackingSlip, { printSlip } from "../components/PackingSlip";
 import {
   Badge, Button, Card, Check, Field, FormDialog, Input, Load, methodTexts, OrderBadge, PageHead, PaymentBadge, Select, Textarea, Thumb, useAction,
 } from "../components/ui";
@@ -53,7 +54,7 @@ function Content({ order }: { order: Order }) {
           }
         >
           {!["pending_payment", "cancelled"].includes(status) && (
-            <Button onClick={() => window.print()}>
+            <Button onClick={() => printSlip(order)}>
               <Printer /> Packing slip
             </Button>
           )}
@@ -247,46 +248,6 @@ const AddressText = ({ address }: { address: Address }) => (
     ))}
     <span className="block">+91 {address.phone}</span>
   </address>
-);
-
-/** Shown only on paper. */
-const PackingSlip = ({ order }: { order: Order }) => (
-  <div className="print-only text-black">
-    <img src="/logo-primary-hd.svg" alt="" className="mb-6 h-12" />
-    <div className="mb-6 flex justify-between gap-8">
-      <div className="text-lg">
-        <p className="mb-1 text-sm">Deliver to</p>
-        <AddressText address={order.address} />
-      </div>
-      <p className="text-right">
-        <strong className="block text-xl">{order.number}</strong>
-        {day(order.createdAt)}
-        <br />
-        {order.paymentMethod === "cod" && order.paymentStatus === "pending" ? <strong>Collect {rupees(order.total)} in cash</strong> : "Already paid"}
-      </p>
-    </div>
-    <table className="w-full border-collapse text-left [&_td]:border-t [&_td]:py-2">
-      <thead>
-        <tr>
-          <th>Packed</th>
-          <th>Product</th>
-          <th>SKU</th>
-          <th className="text-right">Packs</th>
-        </tr>
-      </thead>
-      <tbody>
-        {order.items.map((item) => (
-          <tr key={item.id}>
-            <td>☐</td>
-            <td>{item.name}, {item.size}</td>
-            <td>{item.sku}</td>
-            <td className="text-right">{item.quantity}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-    {order.customerNote && <p className="mt-4">Note: {order.customerNote}</p>}
-  </div>
 );
 
 type DialogsProps = {
