@@ -146,7 +146,7 @@ function Content({ order }: { order: Order }) {
               <ol className="flex flex-col gap-3 p-4">
                 {[...order.events].reverse().map((event) => (
                   <li key={event.createdAt} className="flex gap-3">
-                    <span aria-hidden className={`mt-1.5 size-2 shrink-0 rounded-full ${event.isInternal ? "bg-sand" : "bg-moss"}`} />
+                    <span aria-hidden className={`mt-1.5 size-2 shrink-0 rounded-full ${event.isInternal ? "bg-umber/40" : "bg-moss"}`} />
                     <div>
                       <strong>{event.isInternal ? (event.note ?? "Unpacked") : event.title}</strong>
                       {!event.isInternal && event.note && ` · ${event.note}`}
@@ -237,7 +237,7 @@ function Content({ order }: { order: Order }) {
   );
 }
 
-const Note = ({ children }: { children: ReactNode }) => <p className="rounded-xl border border-[#ecd9a4] bg-[#fdf5df] px-4 py-3">{children}</p>;
+const Note = ({ children }: { children: ReactNode }) => <p className="rounded-2xl border border-[#ecd9a4] bg-[#fdf5df] px-4 py-3">{children}</p>;
 
 const AddressText = ({ address }: { address: Address }) => (
   <address className="not-italic">

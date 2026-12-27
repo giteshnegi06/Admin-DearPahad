@@ -9,7 +9,7 @@ import { picture, problemOf } from "../lib/format";
 
 const looks = {
   primary: "bg-forest text-white hover:bg-moss",
-  plain: "border border-sand bg-white hover:bg-linen",
+  plain: "border border-sand bg-white/80 hover:bg-white",
   danger: "bg-rust text-white hover:bg-[#7a3f26]",
   quiet: "text-umber hover:bg-forest/8 hover:text-ink",
 };
@@ -19,7 +19,7 @@ export const Button = ({ look = "plain", busy, className = "", children, ...prop
     type="button"
     {...props}
     disabled={props.disabled || busy}
-    className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg px-3.5 font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:size-4 ${looks[look]} ${className}`}
+    className={`inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full px-4.5 font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:size-4 ${looks[look]} ${className}`}
   >
     {busy && <Loader2 className="animate-spin" />}
     {children}
@@ -27,12 +27,12 @@ export const Button = ({ look = "plain", busy, className = "", children, ...prop
 );
 
 const field =
-  "w-full rounded-lg border border-sand bg-white px-3 text-ink placeholder:text-umber/70 disabled:bg-linen disabled:text-umber";
-export const Input = ({ className = "", ...props }: ComponentProps<"input">) => <input {...props} className={`${field} h-9 ${className}`} />;
+  "w-full rounded-xl border border-forest/20 bg-white/80 px-3.5 text-ink placeholder:text-umber/80 focus:bg-white disabled:bg-linen disabled:text-umber";
+export const Input = ({ className = "", ...props }: ComponentProps<"input">) => <input {...props} className={`${field} h-10 ${className}`} />;
 export const Textarea = ({ className = "", ...props }: ComponentProps<"textarea">) => (
   <textarea rows={3} {...props} className={`${field} py-2 ${className}`} />
 );
-export const Select = ({ className = "", ...props }: ComponentProps<"select">) => <select {...props} className={`${field} h-9 ${className}`} />;
+export const Select = ({ className = "", ...props }: ComponentProps<"select">) => <select {...props} className={`${field} h-10 ${className}`} />;
 export const Field = ({ label, hint, children, className = "" }: { label: string; hint?: ReactNode; children: ReactNode; className?: string }) => (
   <label className={`flex min-w-0 flex-col gap-1 ${className}`}>
     <span className="text-[13px] font-semibold">{label}</span>
@@ -48,10 +48,10 @@ export const Check = ({ label, ...props }: Omit<ComponentProps<"input">, "type">
 );
 
 export const Card = ({ title, action, children, className = "" }: { title?: ReactNode; action?: ReactNode; children: ReactNode; className?: string }) => (
-  <section className={`rounded-xl border border-sand bg-white ${className}`}>
+  <section className={`glass rounded-3xl ${className}`}>
     {title && (
-      <header className="flex min-h-13 flex-wrap items-center justify-between gap-2 border-b border-sand px-4 py-2">
-        <h2 className="text-[15px] font-bold">{title}</h2>
+      <header className="flex min-h-14 flex-wrap items-center justify-between gap-2 border-b border-sand px-4 py-2">
+        <h2 className="font-serif text-xl leading-tight font-bold lining-nums">{title}</h2>
         {action}
       </header>
     )}
@@ -60,7 +60,7 @@ export const Card = ({ title, action, children, className = "" }: { title?: Reac
 );
 export const PageHead = ({ title, children }: { title: ReactNode; children?: ReactNode }) => (
   <div className="flex flex-wrap items-center justify-between gap-3">
-    <h1 className="text-2xl font-extrabold tracking-tight">{title}</h1>
+    <h1 className="font-serif text-4xl leading-tight font-semibold lining-nums">{title}</h1>
     <div className="flex flex-wrap gap-2">{children}</div>
   </div>
 );
@@ -74,7 +74,7 @@ const tones = {
 };
 export type Tone = keyof typeof tones;
 export const Badge = ({ tone = "gray", children }: { tone?: Tone; children: ReactNode }) => (
-  <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-bold whitespace-nowrap ${tones[tone]}`}>{children}</span>
+  <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-sans text-xs font-bold whitespace-nowrap ${tones[tone]}`}>{children}</span>
 );
 const orderTones: Record<OrderStatus, Tone> = {
   pending_payment: "amber", confirmed: "blue", packed: "blue", on_the_way: "blue", out_for_delivery: "blue", delivered: "green", cancelled: "gray", returned: "red",
@@ -90,7 +90,7 @@ export const methodTexts: Record<string, string> = {
 };
 
 export const Thumb = ({ src, className = "size-10" }: { src: string | null; className?: string }) => (
-  <span className={`block shrink-0 overflow-hidden rounded-lg bg-cream ${className}`}>
+  <span className={`block shrink-0 overflow-hidden rounded-xl bg-white/70 ${className}`}>
     {src && <img src={picture(src)} alt="" loading="lazy" className="size-full object-contain" />}
   </span>
 );
@@ -98,7 +98,7 @@ export const Thumb = ({ src, className = "size-10" }: { src: string | null; clas
 type Column = { label: ReactNode; right?: boolean; className?: string } | string;
 export const Table = ({ columns, children }: { columns: Column[]; children: ReactNode }) => (
   <div className="relative overflow-x-auto">
-    <table className="w-full border-collapse text-left [&_td]:px-4 [&_td]:py-2.5 [&_th]:px-4 [&_tbody_tr]:border-t [&_tbody_tr]:border-sand">
+    <table className="w-full border-collapse text-left [&_td]:px-4 [&_td]:py-3 [&_th]:px-4 [&_tbody_tr]:border-t [&_tbody_tr]:border-sand">
       <thead>
         <tr className="h-10 text-xs text-umber">
           {columns.map((column, index) => {
@@ -139,7 +139,8 @@ export function Load({
       </p>
     );
   if (empty) return <p className="px-4 py-12 text-center text-umber">{empty}</p>;
-  return <div className={query.isFetching ? "opacity-70 transition-opacity delay-200" : ""}>{children}</div>;
+  // Only the rows get paler: on the whole part it would switch off the glass.
+  return <div className={query.isFetching ? "[&_tbody]:opacity-60 [&_tbody]:transition-opacity [&_tbody]:delay-200" : ""}>{children}</div>;
 }
 
 /** Filters live in the address, so the Back button and shared links work. A new filter starts at page 1. */
@@ -174,25 +175,25 @@ export function SearchBox({ value, onChange, placeholder }: { value: string; onC
   }, [text, value]);
   return (
     <span className="relative block w-full sm:w-72">
-      <Search className="pointer-events-none absolute top-2.5 left-3 size-4 text-umber" />
-      <Input type="search" aria-label={placeholder} placeholder={placeholder} value={text} onChange={(e) => setText(e.target.value)} className="pl-9" maxLength={100} />
+      <Search className="pointer-events-none absolute top-3 left-3.5 size-4 text-umber" />
+      <Input type="search" aria-label={placeholder} placeholder={placeholder} value={text} onChange={(e) => setText(e.target.value)} className="rounded-full! pl-10" maxLength={100} />
     </span>
   );
 }
 
 export const Tabs = ({ options, value, onChange }: { options: { value: string; label: string; count?: number }[]; value: string; onChange: (value: string) => void }) => (
-  <div className="flex gap-1 overflow-x-auto" role="group" aria-label="Filter">
+  <div className="flex max-w-full gap-0.5 self-start overflow-x-auto rounded-full [scrollbar-width:none] bg-forest/7 p-1" role="group" aria-label="Filter">
     {options.map((option) => (
       <button
         key={option.value}
         type="button"
         aria-pressed={option.value === value}
         onClick={() => onChange(option.value)}
-        className={`flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-3 font-semibold whitespace-nowrap ${option.value === value ? "bg-forest text-white" : "text-umber hover:bg-forest/8"}`}
+        className={`flex h-8.5 shrink-0 items-center gap-1.5 rounded-full px-3.5 font-semibold whitespace-nowrap transition-colors ${option.value === value ? "bg-forest text-white" : "text-umber hover:bg-white/70 hover:text-ink"}`}
       >
         {option.label}
         {Boolean(option.count) && (
-          <span className={`rounded-md px-1.5 text-xs ${option.value === value ? "bg-white/20" : "bg-forest/10"}`}>{option.count}</span>
+          <span className={`rounded-full px-1.5 text-xs ${option.value === value ? "bg-white/20" : "bg-forest/10"}`}>{option.count}</span>
         )}
       </button>
     ))}
@@ -232,10 +233,10 @@ export function Dialog({ title, onClose, children, wide }: DialogProps) {
         event.preventDefault();
         onClose();
       }}
-      className={`no-print m-auto max-h-[90dvh] w-[calc(100%-24px)] rounded-2xl bg-white p-0 text-ink ${wide ? "max-w-3xl" : "max-w-lg"}`}
+      className={`no-print m-auto max-h-[90dvh] w-[calc(100%-24px)] rounded-3xl bg-[#fdfbf6] p-0 text-ink shadow-2xl ${wide ? "max-w-3xl" : "max-w-lg"}`}
     >
-      <header className="sticky top-0 z-10 flex items-center justify-between border-b border-sand bg-white px-5 py-3">
-        <h2 className="text-lg font-bold">{title}</h2>
+      <header className="sticky top-0 z-10 flex items-center justify-between border-b border-sand bg-[#fdfbf6] px-5 py-3">
+        <h2 className="font-serif text-2xl leading-tight font-bold lining-nums">{title}</h2>
         <Button look="quiet" aria-label="Close" onClick={onClose} className="px-2">
           <X />
         </Button>
@@ -267,7 +268,7 @@ export function FormDialog({
     <Dialog title={title} onClose={onClose} wide={wide}>
       <form onSubmit={send}>
         <div className="flex flex-col gap-4 p-5">{children}</div>
-        <footer className="sticky bottom-0 flex flex-wrap items-center justify-end gap-2 border-t border-sand bg-white px-5 py-3">
+        <footer className="sticky bottom-0 flex flex-wrap items-center justify-end gap-2 border-t border-sand bg-[#fdfbf6] px-5 py-3">
           <p role="alert" className="mr-auto min-w-0 flex-1 text-[13px] font-semibold text-rust">
             {error}
           </p>

@@ -1,6 +1,6 @@
 import { createSlice, nanoid, type PayloadAction } from "@reduxjs/toolkit";
 
-export type Toast = { id: string; text: string; title?: string; link?: string | null; kind: "good" | "bad" | "news" };
+export type Toast = { id: string; text: string; title?: string; link?: string | null; kind: "good" | "bad" | "news" | "stock" };
 export const toasts = createSlice({
   name: "toasts",
   initialState: [] as Toast[],

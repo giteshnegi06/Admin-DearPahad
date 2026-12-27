@@ -1,18 +1,51 @@
 @import "tailwindcss";
 @import "@fontsource-variable/manrope";
+@import "@fontsource-variable/cormorant-garamond";
 
 /* The colours of the shop, see src/app/globals.css there. */
 @theme {
   --font-sans: "Manrope Variable", system-ui, sans-serif;
+  --font-serif: "Cormorant Garamond Variable", Georgia, serif;
   --color-forest: #1b2e21;
   --color-moss: #3d4f2e;
   --color-cream: #f5f0e6;
-  --color-linen: #faf7f0;
-  --color-sand: #e4ddcf;
+  --color-ivory: #fffaf0;
+  /* See-through, so that lines and quiet areas look right on glass and on white. */
+  --color-linen: rgb(27 46 33 / 0.045);
+  --color-sand: rgb(27 46 33 / 0.12);
   --color-ink: #2b1e17;
   --color-umber: #635248;
   --color-clay: #a96b49;
   --color-rust: #904c2f;
+}
+
+/* The glass of the shop's cart: the drawing behind it shines through. */
+@utility glass {
+  border: 1px solid rgb(255 255 255 / 0.8);
+  background: linear-gradient(rgb(255 255 255 / 0.74), rgb(255 255 255 / 0.58));
+  box-shadow:
+    0 12px 36px rgb(43 30 23 / 0.08),
+    inset 0 1px 0 white;
+  backdrop-filter: blur(16px) saturate(1.5);
+}
+
+/* Light over the mountains that are drawn at the foot of the shop's pages. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(60% 55% at 78% 0%, white, transparent),
+    radial-gradient(45% 50% at 8% 30%, rgb(93 122 74 / 0.2), transparent),
+    radial-gradient(40% 45% at 95% 70%, rgb(169 107 73 / 0.16), transparent);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url("/ridge.webp") bottom / max(100%, 1100px) auto no-repeat;
+    opacity: 0.42;
+  }
 }
 
 body {
@@ -30,7 +63,8 @@ summary {
   outline-offset: 2px;
 }
 dialog::backdrop {
-  background: rgb(27 46 33 / 0.45);
+  background: rgb(27 46 33 / 0.4);
+  backdrop-filter: blur(6px);
 }
 .print-only {
   display: none;

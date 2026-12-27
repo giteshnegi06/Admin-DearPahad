@@ -33,8 +33,11 @@ export function useLive() {
       if (now.unread !== before.unread || now.newest?.id !== before.newest?.id) dispatch(api.util.invalidateTags(["Notice"]));
       // A deleted one makes an older one the newest, which is no news.
       if (now.newest && now.newest.createdAt > (before.newest?.createdAt ?? "")) {
-        const { title, body, link } = now.newest;
-        dispatch(show({ kind: "news", title, text: body, link }));
+        // One order can bring several at once, such as "New order" and "Low stock".
+        const { items } = await dispatch(api.endpoints.notices.initiate({ limit: 5 }, { forceRefetch: true, subscribe: false })).unwrap();
+        const fresh = items.filter(({ createdAt }) => createdAt > (before.newest?.createdAt ?? ""));
+        for (const { type, title, body, link } of fresh.slice(0, 4).reverse())
+          dispatch(show({ kind: ["low_stock", "out_of_stock"].includes(type) ? "stock" : "news", title, text: body, link }));
       }
     }, 4);
   }, [signedIn, dispatch]);

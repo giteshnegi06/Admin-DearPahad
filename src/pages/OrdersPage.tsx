@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { api } from "../app/api";
-import { Badge, Card, DownloadButton, Input, Load, methodTexts, OrderBadge, PageHead, Pager, PaymentBadge, SearchBox, Table, Tabs, useFilters } from "../components/ui";
+import DateInput from "../components/DateInput";
+import { Badge, Card, DownloadButton, Load, methodTexts, OrderBadge, PageHead, Pager, PaymentBadge, SearchBox, Table, Tabs, useFilters } from "../components/ui";
 import { dayTime, rupees } from "../lib/format";
 
 const views = [
@@ -28,9 +29,9 @@ export default function OrdersPage() {
           />
           <div className="flex flex-wrap items-center gap-2">
             <SearchBox value={filters.q} onChange={(q) => set({ q })} placeholder="Number, name, phone, email" />
-            <Input type="date" aria-label="From" value={filters.from} max={filters.to} onChange={(e) => set({ from: e.target.value })} className="w-38!" />
+            <DateInput placeholder="From" value={filters.from} max={filters.to} other={filters.to} onChange={(from) => set({ from })} className="w-39! rounded-full!" />
             <span className="text-umber">to</span>
-            <Input type="date" aria-label="To" value={filters.to} min={filters.from} onChange={(e) => set({ to: e.target.value })} className="w-38!" />
+            <DateInput placeholder="To" value={filters.to} min={filters.from} other={filters.from} onChange={(to) => set({ to })} className="w-39! rounded-full!" />
           </div>
         </div>
         <Load query={query} empty={!items.length && "No orders found"}>

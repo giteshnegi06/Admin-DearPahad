@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { api } from "../app/api";
 import type { MovementType, SalePolicy, StockRow } from "../app/types";
+import DateInput from "../components/DateInput";
 import {
   Badge, Button, Card, Dialog, DownloadButton, Field, FormDialog, Input, Load, PageHead, Pager, SearchBox, Select, Table, Tabs, Thumb, type Tone, useFilters,
 } from "../components/ui";
@@ -54,7 +55,7 @@ export default function InventoryPage() {
             ]}
           >
             {items.map((row) => (
-              <tr key={row.variantId}>
+              <tr key={row.variantId} className={row.available === 0 ? "bg-[#f8dfd6]/70" : row.available <= row.lowStockThreshold ? "bg-[#fbecc8]/60" : ""}>
                 <td>
                   <span className="flex items-center gap-3">
                     <Thumb src={row.image} />
@@ -70,7 +71,10 @@ export default function InventoryPage() {
                 </td>
                 <td className="text-right tabular-nums">{row.onHand}</td>
                 <td className="text-right text-umber tabular-nums">{row.reserved}</td>
-                <td className="text-right text-base font-extrabold tabular-nums">{row.available}</td>
+                <td className="text-right text-base font-extrabold tabular-nums">
+                  {row.available}
+                  {row.available <= row.lowStockThreshold && <span className="block text-xs font-normal whitespace-nowrap text-umber">alert at {row.lowStockThreshold}</span>}
+                </td>
                 <td className="text-right tabular-nums">{row.waiting || <span className="text-umber">0</span>}</td>
                 <td><StockBadge row={row} /></td>
                 <td>
@@ -182,7 +186,7 @@ export function PolicyFields({
       {salePolicy !== "deny" && (
         <>
           <Field label={salePolicy === "preorder" ? "Ships from" : "New stock expected (optional)"}>
-            <Input type="date" required={salePolicy === "preorder"} value={value.expectedDate ?? ""} onChange={(e) => onChange({ expectedDate: e.target.value || null })} />
+            <DateInput required={salePolicy === "preorder"} value={value.expectedDate ?? ""} onChange={(day) => onChange({ expectedDate: day || null })} />
           </Field>
           <Field label="Most packs that may wait (optional)" hint="Empty: no limit">
             <Input type="number" min={1} step={1} value={value.oversellLimit ?? ""} onChange={(e) => onChange({ oversellLimit: e.target.value ? Number(e.target.value) : null })} />

@@ -1,5 +1,5 @@
 import {
-  Bell, Boxes, ExternalLink, LayoutDashboard, LogOut, Menu, MessageSquareWarning, Package, Search, Settings, ShoppingCart, Tags, Users,
+  Bell, Boxes, CalendarDays, ExternalLink, LayoutDashboard, LogOut, Menu, MessageSquareWarning, Package, Search, Settings, ShoppingCart, Tags, Users,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
@@ -40,66 +40,81 @@ export default function Layout() {
     window.scrollTo(0, 0);
   }, [pathname]);
 
-  return (
-    <div className="lg:grid lg:min-h-dvh lg:grid-cols-[224px_1fr] print:block">
-      {open && <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="fixed inset-0 z-30 bg-forest/45 lg:hidden" />}
-      <aside
-        className={`no-print fixed inset-y-0 left-0 z-40 flex w-56 flex-col gap-6 overflow-y-auto bg-forest px-3 py-5 text-white transition-transform lg:sticky lg:top-0 lg:h-dvh lg:translate-x-0 ${open ? "" : "-translate-x-full max-lg:invisible"}`}
-      >
-        <Link to="/" className="px-2">
-          <img src="/logo-reversed-hd.svg" alt="Dear Pahad" className="h-9" />
-        </Link>
-        <nav className="flex flex-1 flex-col gap-0.5" aria-label="Main">
-          {links.map(({ to, label, icon: Icon, ...link }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={to === "/"}
-              className={({ isActive }) =>
-                `flex h-10 items-center gap-2.5 rounded-lg px-2.5 font-semibold ${isActive ? "bg-white/15" : "text-white/75 hover:bg-white/8 hover:text-white"}`
-              }
-            >
-              <Icon className="size-4.5" />
-              {label}
-              {"count" in link && Boolean(counts[link.count]) && (
-                <span className="ml-auto rounded-md bg-[#e9b872] px-1.5 text-xs font-bold text-forest">{counts[link.count]}</span>
-              )}
-            </NavLink>
-          ))}
-        </nav>
-        <div className="border-t border-white/15 px-2 pt-4 text-white/75">
-          <a href={storeUrl} target="_blank" rel="noreferrer" className="mb-4 flex items-center gap-2 hover:text-white">
-            <ExternalLink className="size-4" /> Open shop
-          </a>
-          <p className="truncate font-semibold text-white">{me?.name}</p>
-          <p className="truncate text-xs">{me?.role === "admin" ? "Admin" : "Staff"}</p>
-          <button
-            type="button"
-            className="mt-3 flex items-center gap-2 hover:text-white"
-            onClick={async () => {
-              await logout();
-              dispatch(signedOut());
-              dispatch(api.util.resetApiState());
-            }}
-          >
-            <LogOut className="size-4" /> Sign out
-          </button>
-        </div>
-      </aside>
+  const today = new Date().toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
 
-      <div className="min-w-0">
-        <header className="no-print sticky top-0 z-20 flex h-15 items-center gap-2 border-b border-sand bg-cream/95 px-4 backdrop-blur sm:px-6">
-          <Button look="quiet" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(true)} className="-ml-2 px-2 lg:hidden">
-            <Menu />
-          </Button>
-          <GlobalSearch />
-          <BellMenu />
-        </header>
-        <main className="mx-auto flex max-w-[1400px] flex-col gap-5 p-4 sm:p-6">
-          <Outlet />
-        </main>
+  return (
+    <>
+      <div aria-hidden className="backdrop no-print" />
+      <div className="lg:m-3 lg:grid lg:min-h-[calc(100dvh-24px)] lg:grid-cols-[216px_1fr] lg:gap-3 lg:rounded-[36px] lg:border lg:border-white/80 lg:p-3 print:m-0 print:block print:border-0 print:p-0">
+        {open && <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="fixed inset-0 z-30 bg-forest/40 backdrop-blur-xs lg:hidden" />}
+        <aside
+          className={`no-print glass fixed inset-y-3 left-3 z-40 flex w-56 flex-col gap-5 overflow-y-auto rounded-[28px] p-3 pt-5 transition-transform max-lg:bg-ivory lg:sticky lg:top-6 lg:h-[calc(100dvh-48px)] lg:w-auto lg:translate-x-0 ${open ? "" : "-translate-x-[calc(100%+12px)] max-lg:invisible"}`}
+        >
+          <Link to="/" className="px-2.5">
+            <img src="/logo-primary-hd.svg" alt="Dear Pahad" className="h-9" />
+          </Link>
+          <nav className="flex flex-1 flex-col gap-0.5" aria-label="Main">
+            {links.map(({ to, label, icon: Icon, ...link }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={to === "/"}
+                className={({ isActive }) =>
+                  `flex h-11 shrink-0 items-center gap-3 rounded-full px-3.5 font-semibold transition-colors ${isActive ? "bg-forest text-white shadow-[0_6px_18px_rgb(27_46_33/0.28)]" : "text-umber hover:bg-white/80 hover:text-ink"}`
+                }
+              >
+                <Icon className="size-4.5" strokeWidth={1.75} />
+                {label}
+                {"count" in link && Boolean(counts[link.count]) && (
+                  <span className={`ml-auto min-w-6 rounded-full px-1.5 text-center text-xs leading-5 font-bold ${link.count === "stock" && data?.stock.out ? "bg-rust text-white" : "bg-[#e9b872] text-forest"}`}>{counts[link.count]}</span>
+                )}
+              </NavLink>
+            ))}
+          </nav>
+          <div className="flex items-center gap-2.5 rounded-full bg-white/70 p-1.5">
+            <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-full bg-clay font-serif text-lg font-bold text-white uppercase">
+              {me?.name.trim()[0]}
+            </span>
+            <p className="min-w-0 flex-1 leading-tight">
+              <span className="block truncate font-semibold">{me?.name}</span>
+              <span className="text-xs text-umber">{me?.role === "admin" ? "Admin" : "Staff"}</span>
+            </p>
+            <button
+              type="button"
+              aria-label="Sign out"
+              title="Sign out"
+              className="flex size-9 shrink-0 items-center justify-center rounded-full text-umber transition-colors hover:bg-forest hover:text-white"
+              onClick={async () => {
+                await logout();
+                dispatch(signedOut());
+                dispatch(api.util.resetApiState());
+              }}
+            >
+              <LogOut className="size-4" />
+            </button>
+          </div>
+        </aside>
+
+        <div className="min-w-0">
+          <header className="no-print sticky top-0 z-20 flex items-center gap-2 p-3 before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:-z-1 before:h-22 before:mask-linear-[black_55%,transparent] before:backdrop-blur-md sm:gap-3 lg:top-3">
+            <button type="button" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(true)} className="glass flex size-11 shrink-0 items-center justify-center rounded-full lg:hidden">
+              <Menu className="size-5" />
+            </button>
+            <GlobalSearch />
+            <span className="glass ml-auto hidden h-11 items-center gap-2 rounded-full px-4 font-semibold whitespace-nowrap xl:flex">
+              <CalendarDays className="size-4 text-umber" /> {today}
+            </span>
+            <a href={storeUrl} target="_blank" rel="noreferrer" className="glass hidden h-11 items-center gap-2 rounded-full px-4 font-semibold whitespace-nowrap transition-colors hover:text-clay max-xl:ml-auto sm:flex">
+              <ExternalLink className="size-4 text-umber" /> Open shop
+            </a>
+            <BellMenu />
+          </header>
+          <main className="mx-auto flex max-w-[1500px] flex-col gap-4 p-3 pt-1 print:p-0">
+            <Outlet />
+          </main>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 
@@ -141,7 +156,9 @@ function GlobalSearch() {
   };
   return (
     <div ref={ref} className="relative max-w-md flex-1">
-      <Search className="pointer-events-none absolute top-2.5 left-3 size-4 text-umber" />
+      <span aria-hidden className="pointer-events-none absolute top-0 left-0 z-1 flex size-11 items-center justify-center rounded-full bg-forest text-white">
+        <Search className="size-4.5" />
+      </span>
       <form
         role="search"
         onSubmit={(event) => {
@@ -164,16 +181,16 @@ function GlobalSearch() {
             setText(event.target.value);
             setOpen(true);
           }}
-          className="pl-9"
+          className="glass h-11! rounded-full! pl-14!"
         />
       </form>
       {open && asked.length >= 2 && (
-        <div className="absolute top-11 right-0 left-0 max-h-[70vh] overflow-y-auto rounded-xl border border-sand bg-white p-2 shadow-xl">
+        <div className="absolute top-13 right-0 left-0 max-h-[70vh] overflow-y-auto rounded-3xl border border-sand bg-[#fdfbf6] p-2.5 shadow-xl">
           {groups?.map(({ title, items }) => (
             <div key={title}>
               <p className="px-2 pt-2 pb-1 text-xs font-semibold text-umber">{title}</p>
               {items.map(({ id, to, name, info }) => (
-                <Link key={id} to={to} onClick={close} className="block rounded-lg px-2 py-1.5 hover:bg-linen">
+                <Link key={id} to={to} onClick={close} className="block rounded-xl px-2 py-1.5 hover:bg-linen">
                   <span className="font-semibold">{name}</span> <span className="text-umber">{info}</span>
                 </Link>
               ))}
@@ -193,19 +210,25 @@ function BellMenu() {
   const { data } = api.useNoticesQuery({ limit: 8 }, { skip: !open });
   const [read] = api.useReadNoticeMutation();
   return (
-    <div ref={ref} className="relative ml-auto">
-      <Button look="quiet" aria-label={`Notifications, ${unread} unread`} aria-expanded={open} onClick={() => setOpen(!open)} className="relative px-2.5">
-        <Bell className="size-5!" />
+    <div ref={ref} className="relative max-sm:ml-auto">
+      <button
+        type="button"
+        aria-label={`Notifications, ${unread} unread`}
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className="relative flex size-11 items-center justify-center rounded-full bg-forest text-white transition-colors hover:bg-moss"
+      >
+        <Bell className="size-4.5" />
         {unread > 0 && (
           <span className="absolute -top-0.5 -right-0.5 min-w-5 rounded-full bg-rust px-1 text-center text-[11px] leading-5 font-bold text-white">
             {unread > 99 ? "99+" : unread}
           </span>
         )}
-      </Button>
+      </button>
       {open && (
-        <div className="absolute top-11 right-0 w-96 max-w-[calc(100vw-32px)] rounded-xl border border-sand bg-white shadow-xl">
+        <div className="absolute top-13 right-0 w-96 max-w-[calc(100vw-24px)] overflow-hidden rounded-3xl border border-sand bg-[#fdfbf6] shadow-xl">
           <div className="flex items-center justify-between border-b border-sand px-4 py-2">
-            <strong>Notifications</strong>
+            <strong className="font-serif text-xl">Notifications</strong>
             <Button look="quiet" disabled={!unread} onClick={() => read()}>
               Mark all as read
             </Button>

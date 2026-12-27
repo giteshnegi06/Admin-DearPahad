@@ -75,7 +75,7 @@ function Editor({ id, initial, categories }: { id?: string; initial: Omit<Produc
     <form onSubmit={submit} className="flex flex-col gap-5">
       <PageHead title={<span className="flex items-center gap-2.5">{id ? initial.name : "New product"}{id && <Badge tone={statusTexts[initial.status][1]}>{statusTexts[initial.status][0]}</Badge>}</span>}>
         {id && initial.status === "active" && (
-          <a href={`${storeUrl}/shop/${initial.slug}`} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-lg px-3 font-semibold text-umber hover:bg-forest/8">
+          <a href={`${storeUrl}/shop/${initial.slug}`} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-1.5 rounded-full px-4 font-semibold text-umber hover:bg-forest/8">
             <ExternalLink className="size-4" /> View in shop
           </a>
         )}
@@ -84,7 +84,7 @@ function Editor({ id, initial, categories }: { id?: string; initial: Omit<Produc
         )}
         <Button type="submit" look="primary" busy={isLoading}>Save</Button>
       </PageHead>
-      {error && <p role="alert" className="rounded-xl border border-rust/30 bg-[#f8dfd6] px-4 py-3 font-semibold text-[#8a3517]">{error}</p>}
+      {error && <p role="alert" className="rounded-2xl border border-rust/30 bg-[#f8dfd6] px-4 py-3 font-semibold text-[#8a3517]">{error}</p>}
 
       <div className="grid items-start gap-5 xl:grid-cols-[2fr_1fr]">
         <div className="flex min-w-0 flex-col gap-5">
