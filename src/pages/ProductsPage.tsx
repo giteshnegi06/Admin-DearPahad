@@ -6,7 +6,7 @@ import { Badge, Button, Card, Load, PageHead, Pager, SearchBox, Select, Table, T
 import { rupees } from "../lib/format";
 
 export const statusTexts: Record<ProductStatus, [string, Tone]> = {
-  active: ["On sale", "green"], paused: ["Paused", "amber"], draft: ["Draft", "gray"], archived: ["Archived", "gray"],
+  active: ["On sale", "green"], paused: ["Paused", "amber"], draft: ["Draft", "blue"], archived: ["Archived", "gray"],
 };
 
 export default function ProductsPage() {

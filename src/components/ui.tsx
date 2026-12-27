@@ -66,24 +66,42 @@ export const PageHead = ({ title, children }: { title: ReactNode; children?: Rea
   </div>
 );
 
+/** One meaning each: the same colour says the same on every page. */
 const tones = {
-  green: "bg-[#e2ecdc] text-[#2c4a22]",
-  amber: "bg-[#fbecc8] text-[#6b4a05]",
-  red: "bg-[#f8dfd6] text-[#8a3517]",
-  blue: "bg-[#dfe9f0] text-[#23475f]",
-  gray: "bg-[#ece8df] text-umber",
+  /** Good, finished */
+  green: "bg-[#d5edcf] text-[#1f5420]",
+  /** Waits for something, or needs a look */
+  amber: "bg-[#fdeab0] text-[#6b4700]",
+  /** Money has to go back */
+  orange: "bg-[#ffdcbd] text-[#8a3c00]",
+  /** Stopped */
+  red: "bg-[#fbd3cd] text-[#97190f]",
+  /** Came back */
+  rose: "bg-[#fad6e6] text-[#8c1650]",
+  /** New, just begun */
+  blue: "bg-[#d3e4fb] text-[#124a8c]",
+  /** Ready for the next step */
+  violet: "bg-[#e4dafb] text-[#54299b]",
+  /** Moving, and strong when it arrives today */
+  teal: "bg-[#c8ebe7] text-[#0b5650]",
+  tealStrong: "bg-[#0f6b63] text-white",
+  /** Of no concern */
+  gray: "bg-[#e6e2d8] text-umber",
 };
 export type Tone = keyof typeof tones;
 export const Badge = ({ tone = "gray", children }: { tone?: Tone; children: ReactNode }) => (
-  <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-sans text-xs font-bold whitespace-nowrap ${tones[tone]}`}>{children}</span>
+  <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-sans text-xs font-bold whitespace-nowrap ${tones[tone]}`}>
+    {tone !== "gray" && <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-current" />}
+    {children}
+  </span>
 );
 const orderTones: Record<OrderStatus, Tone> = {
-  pending_payment: "amber", confirmed: "blue", packed: "blue", on_the_way: "blue", out_for_delivery: "blue", delivered: "green", cancelled: "gray", returned: "red",
+  pending_payment: "amber", confirmed: "blue", packed: "violet", on_the_way: "teal", out_for_delivery: "tealStrong", delivered: "green", cancelled: "red", returned: "rose",
 };
 export const OrderBadge = ({ status, title }: { status: OrderStatus; title: string }) => <Badge tone={orderTones[status]}>{title}</Badge>;
 const paymentTexts: Record<PaymentStatus, [string, Tone]> = {
-  pending: ["Not paid yet", "gray"], paid: ["Paid", "green"], refund_due: ["Refund due", "red"], partly_refunded: ["Partly refunded", "amber"],
-  refunded: ["Refunded", "gray"], not_needed: ["Nothing to pay", "gray"],
+  pending: ["Not paid yet", "amber"], paid: ["Paid", "green"], refund_due: ["Refund due", "orange"], partly_refunded: ["Partly refunded", "orange"],
+  refunded: ["Refunded", "rose"], not_needed: ["Nothing to pay", "gray"],
 };
 export const PaymentBadge = ({ status }: { status: PaymentStatus }) => <Badge tone={paymentTexts[status][1]}>{paymentTexts[status][0]}</Badge>;
 export const methodTexts: Record<string, string> = {

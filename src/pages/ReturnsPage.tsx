@@ -7,7 +7,7 @@ import { Badge, Button, Card, Dialog, Field, Load, NewTag, PageHead, Pager, Tabl
 import { dayTime, rupees } from "../lib/format";
 
 const statusTexts: Record<ReturnStatus, [string, Tone]> = {
-  requested: ["New", "amber"], approved: ["Refund to pay", "red"], completed: ["Done", "green"], rejected: ["Rejected", "gray"],
+  requested: ["New", "blue"], approved: ["Refund to pay", "orange"], completed: ["Done", "green"], rejected: ["Rejected", "red"],
 };
 
 export default function ReturnsPage() {
