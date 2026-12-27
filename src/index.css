@@ -1,0 +1,54 @@
+@import "tailwindcss";
+@import "@fontsource-variable/manrope";
+
+/* The colours of the shop, see src/app/globals.css there. */
+@theme {
+  --font-sans: "Manrope Variable", system-ui, sans-serif;
+  --color-forest: #1b2e21;
+  --color-moss: #3d4f2e;
+  --color-cream: #f5f0e6;
+  --color-linen: #faf7f0;
+  --color-sand: #e4ddcf;
+  --color-ink: #2b1e17;
+  --color-umber: #635248;
+  --color-clay: #a96b49;
+  --color-rust: #904c2f;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-size: 14px;
+}
+button:not(:disabled),
+select,
+summary {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid var(--color-clay);
+  outline-offset: 2px;
+}
+dialog::backdrop {
+  background: rgb(27 46 33 / 0.45);
+}
+.print-only {
+  display: none;
+}
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block;
+  }
+  body {
+    background: white;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
