@@ -77,6 +77,11 @@ export type Customer = Omit<CustomerRow, "orders" | "spent" | "lastOrderAt"> & {
   addresses: (Address & { id: string; label: string; isDefault: boolean })[];
   orders: { id: string; number: string; status: OrderStatus; statusTitle: string; paymentStatus: PaymentStatus; total: number; createdAt: string }[];
 };
+/** The marks change with their subject, see useLive. */
+export type Updates = Record<"orders" | "returns" | "stock" | "products" | "customers", string> & {
+  unread: number;
+  newest: Pick<Notice, "id" | "title" | "body" | "link" | "createdAt"> | null;
+};
 export type Notice = { id: string; type: string; title: string; body: string; link: string | null; readAt: string | null; createdAt: string };
 
 export type Dashboard = {

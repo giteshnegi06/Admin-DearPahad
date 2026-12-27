@@ -1,50 +1,41 @@
 import { useEffect } from "react";
-import { io } from "socket.io-client";
-import { apiUrl } from "../lib/format";
-import { api, orderTags } from "./api";
-import { store, useAppDispatch, useAppSelector } from "./store";
+import { poll } from "../lib/poll";
+import { api } from "./api";
+import { useAppDispatch, useAppSelector } from "./store";
 import { show } from "./toasts";
-import type { Notice } from "./types";
+import type { Updates } from "./types";
 
-/** Keeps every open page up to date: the server says what has changed, and only that is loaded again. */
+/** What has to be loaded again when one of the marks is another than before. */
+const affected = {
+  orders: ["Order", "Dashboard", "Customer"],
+  returns: ["Return", "Dashboard"],
+  stock: ["Stock", "Product", "Dashboard"],
+  products: ["Product", "Category", "Stock"],
+  customers: ["Customer"],
+} as const;
+
+/** Keeps every open page up to date: it asks what has changed, and only that is loaded again. */
 export function useLive() {
   const dispatch = useAppDispatch();
   const signedIn = useAppSelector(({ session }) => session.state === "in");
 
   useEffect(() => {
     if (!signedIn) return;
-    const socket = io(apiUrl, {
-      // Asked again for every connection, so a renewed token is used.
-      auth: (send) => send({ token: store.getState().session.token, audience: "admin" }),
-    });
-    let first = true;
-    socket.on("connect", () => {
-      // Something may have happened while the connection was gone.
-      if (!first) dispatch(api.util.invalidateTags(["Notice", ...orderTags]));
-      first = false;
-    });
-    // The server ends the connection when the access token expires. Any request renews the token.
-    const reconnect = async () => {
-      await dispatch(api.endpoints.unread.initiate(undefined, { forceRefetch: true, subscribe: false }));
-      if (store.getState().session.state === "in") socket.connect();
-    };
-    let retry: ReturnType<typeof setTimeout>;
-    socket.on("disconnect", (reason) => {
-      if (reason === "io server disconnect") void reconnect();
-    });
-    socket.on("connect_error", () => {
-      if (!socket.active) retry = setTimeout(reconnect, 5000);
-    });
-    socket.on("notification:new", ({ title, body, link }: Notice) => {
-      dispatch(api.util.invalidateTags(["Notice"]));
-      dispatch(show({ kind: "news", title, text: body, link }));
-    });
-    socket.on("notification:unread", () => dispatch(api.util.invalidateTags(["Notice"])));
-    socket.on("order:updated", () => dispatch(api.util.invalidateTags([...orderTags])));
-    socket.on("inventory:changed", () => dispatch(api.util.invalidateTags(["Stock", "Product", "Dashboard"])));
-    return () => {
-      clearTimeout(retry);
-      socket.disconnect();
-    };
+    let last: Updates | undefined;
+    return poll(async () => {
+      const before = last;
+      const now = await dispatch(api.endpoints.updates.initiate(undefined, { forceRefetch: true, subscribe: false })).unwrap();
+      last = now;
+      if (!before) return;
+      const names = (Object.keys(affected) as (keyof typeof affected)[]).filter((name) => now[name] !== before[name]);
+      const tags = new Set(names.flatMap((name) => [...affected[name]]));
+      if (tags.size) dispatch(api.util.invalidateTags([...tags]));
+      if (now.unread !== before.unread || now.newest?.id !== before.newest?.id) dispatch(api.util.invalidateTags(["Notice"]));
+      // A deleted one makes an older one the newest, which is no news.
+      if (now.newest && now.newest.createdAt > (before.newest?.createdAt ?? "")) {
+        const { title, body, link } = now.newest;
+        dispatch(show({ kind: "news", title, text: body, link }));
+      }
+    }, 4);
   }, [signedIn, dispatch]);
 }

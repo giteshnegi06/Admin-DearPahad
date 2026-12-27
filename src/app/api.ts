@@ -191,6 +191,7 @@ export const api = createApi({
       transformResponse: many<T.Notice>,
       providesTags: ["Notice"],
     }),
+    updates: b.query<T.Updates, void>({ query: () => "/updates", transformResponse: one<T.Updates> }),
     unread: b.query<number, void>({
       query: () => "/notifications/unread-count",
       transformResponse: ({ data }: One<{ unread: number }>) => data.unread,

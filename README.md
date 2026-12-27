@@ -1,6 +1,6 @@
 # Dear Pahad admin panel
 
-React, Redux Toolkit Query, Tailwind and Socket.IO.
+React, Redux Toolkit Query and Tailwind. Open pages ask every few seconds what has changed.
 
 ## Start
 
