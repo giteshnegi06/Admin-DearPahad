@@ -62,6 +62,80 @@ summary {
   outline: 2px solid var(--color-clay);
   outline-offset: 2px;
 }
+/* Browsers that cannot style the list yet show their own one under the same field. */
+.dropdown {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23635248' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 13px center;
+  background-size: 16px;
+  background-repeat: no-repeat;
+  text-overflow: ellipsis;
+}
+@supports (appearance: base-select) {
+  .dropdown,
+  .dropdown::picker(select) {
+    appearance: base-select;
+  }
+  .dropdown {
+    align-items: center;
+    white-space: nowrap;
+
+    &::picker-icon {
+      display: none;
+    }
+    &:open {
+      border-color: var(--color-forest);
+      background-color: white;
+    }
+    &::picker(select) {
+      margin-block: 6px;
+      max-height: 320px;
+      padding: 6px;
+      border: 1px solid rgb(255 255 255 / 0.8);
+      border-radius: 20px;
+      background: rgb(253 251 246 / 0.92);
+      box-shadow:
+        0 18px 50px rgb(27 46 33 / 0.25),
+        inset 0 1px 0 white;
+      backdrop-filter: blur(16px) saturate(1.5);
+      scrollbar-width: thin;
+    }
+    option {
+      display: flex;
+      align-items: center;
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      color: var(--color-ink);
+      transition: background-color 0.15s;
+
+      & + option {
+        margin-top: 2px;
+      }
+      &:is(:hover, :focus-visible) {
+        outline: none;
+        background: rgb(27 46 33 / 0.09);
+      }
+      &:checked {
+        background: var(--color-forest);
+        color: white;
+        font-weight: 600;
+      }
+      &:checked:focus-visible {
+        background: var(--color-moss);
+      }
+      /* "Choose" is only a hint in the field. */
+      &:disabled {
+        display: none;
+      }
+      &::checkmark {
+        order: 1;
+        margin-left: auto;
+        padding-left: 12px;
+      }
+    }
+  }
+}
 dialog::backdrop {
   background: rgb(27 46 33 / 0.4);
   backdrop-filter: blur(6px);

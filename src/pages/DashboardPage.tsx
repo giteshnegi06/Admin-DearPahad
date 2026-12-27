@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import { api } from "../app/api";
 import type { Dashboard, StockRow } from "../app/types";
 import { Card, Load, OrderBadge, PageHead, Table, Tabs, Thumb } from "../components/ui";
-import { ago, picture, plural, rupees } from "../lib/format";
+import { ago, byProduct, picture, plural, rupees } from "../lib/format";
 
 const periods = [7, 30, 90].map((days) => ({ value: String(days), label: `${days} days` }));
 
@@ -50,8 +50,8 @@ function StockAlert({ stock: { low, out } }: { stock: Dashboard["stock"] }) {
   const { data: empty } = api.useStockQuery({ view: "out", limit: 50 }, { skip: !out });
   const { data: few } = api.useStockQuery({ view: "low", limit: 50 }, { skip: !low });
   const isPaused = (row: StockRow) => Number(row.productStatus !== "active");
-  const rows = [...(out ? (empty?.items ?? []) : []), ...(low ? (few?.items ?? []) : [])]
-    .sort((a, b) => isPaused(a) - isPaused(b) || a.available - b.available)
+  const products = byProduct([...(out ? (empty?.items ?? []) : []), ...(low ? (few?.items ?? []) : [])]
+    .sort((a, b) => isPaused(a) - isPaused(b) || a.available - b.available))
     .slice(0, 6);
   return (
     <section aria-label="Stock alert" className="glass flex flex-col gap-3 rounded-3xl border-rust/35! p-3 md:col-span-2 xl:col-span-12">
@@ -73,24 +73,28 @@ function StockAlert({ stock: { low, out } }: { stock: Dashboard["stock"] }) {
         )}
       </div>
       <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,235px),1fr))] gap-2">
-        {rows.map((row) => (
-          <li key={row.variantId}>
-            <Link to={`/inventory?q=${encodeURIComponent(row.sku)}`} className="flex h-full items-center gap-3 rounded-[20px] bg-white/70 p-2 pr-3.5 transition-colors hover:bg-white">
-              <Thumb src={row.image} className="size-12" />
-              <span className="min-w-0 flex-1 leading-snug">
-                <strong className="block truncate">{row.name}</strong>
-                <span className="block truncate text-xs text-umber">
-                  {row.size}
-                  {row.productStatus !== "active" && ` · ${row.productStatus}`}
-                </span>
-              </span>
-              <span className="shrink-0 text-right leading-tight">
-                <strong className="block whitespace-nowrap text-rust">{row.available ? `${row.available} left` : "Sold out"}</strong>
-                <span className="text-xs whitespace-nowrap text-umber">alert at {row.lowStockThreshold}</span>
-              </span>
-            </Link>
-          </li>
-        ))}
+        {products.map((sizes) => {
+          const row = sizes[0]!;
+          return (
+              <li key={row.productId}>
+                <Link to={`/inventory?q=${encodeURIComponent(row.name)}`} className="flex h-full items-center gap-3 rounded-[20px] bg-white/70 p-2 pr-3.5 transition-colors hover:bg-white">
+                  <Thumb src={row.image} className="size-12" />
+                  <span className="min-w-0 flex-1 leading-snug">
+                    <strong className="block truncate">{row.name}</strong>
+                    {row.productStatus !== "active" && <span className="block truncate text-xs text-umber">{row.productStatus}</span>}
+                  </span>
+                  <span className="grid shrink-0 grid-cols-[auto_auto] gap-x-2.5 text-right leading-snug whitespace-nowrap">
+                    {sizes.map(({ variantId, size, available, lowStockThreshold }) => (
+                      <span key={variantId} title={`Alert at ${lowStockThreshold}`} className="col-span-2 grid grid-cols-subgrid">
+                        <span className="text-umber">{size}</span>
+                        <strong className="text-rust">{available ? `${available} left` : "Sold out"}</strong>
+                      </span>
+                    ))}
+                  </span>
+                </Link>
+              </li>
+          );
+        })}
       </ul>
     </section>
   );

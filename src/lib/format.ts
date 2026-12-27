@@ -35,3 +35,10 @@ const fieldName = (field: string) => {
   const index = parts.find((part) => /^\d+$/.test(part));
   return (index ? `row ${Number(index) + 1}, ${text}` : text).replace(/^./, (letter) => letter.toUpperCase());
 };
+
+/** The pack sizes of each product together, in the order of the list. */
+export function byProduct<Row extends { productId: string }>(rows: Row[]) {
+  const products = new Map<string, Row[]>();
+  for (const row of rows) products.set(row.productId, [...(products.get(row.productId) ?? []), row]);
+  return [...products.values()];
+}

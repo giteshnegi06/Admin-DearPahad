@@ -7,7 +7,7 @@ import DateInput from "../components/DateInput";
 import {
   Badge, Button, Card, Dialog, DownloadButton, Field, FormDialog, Input, Load, PageHead, Pager, SearchBox, Select, Table, Tabs, Thumb, type Tone, useFilters,
 } from "../components/ui";
-import { day, dayTime, plural } from "../lib/format";
+import { byProduct, day, dayTime, plural } from "../lib/format";
 
 const views = [
   ["", "All"], ["low", "Low"], ["out", "Out of stock"], ["waiting", "Customers waiting"], ["backorder", "Backorder"], ["preorder", "Pre-order"],
@@ -20,7 +20,7 @@ type Open = { what: "change" | "settings" | "history"; row: StockRow } | { what:
 
 export default function InventoryPage() {
   const { get, page, set } = useFilters();
-  const query = api.useStockQuery({ q: get("q"), view: get("view"), page });
+  const query = api.useStockQuery({ q: get("q"), view: get("view"), page, limit: 100 });
   const { items = [], meta } = query.data ?? {};
   const [open, setOpen] = useState<Open>(null);
   const close = () => setOpen(null);
@@ -47,49 +47,62 @@ export default function InventoryPage() {
         <Load query={query} empty={!items.length && "No products found"}>
           <Table
             columns={[
-              "Product", { label: <abbr title="Packs in the store room" className="no-underline">On hand</abbr>, right: true },
+              "Product", "Size", { label: <abbr title="Packs in the store room" className="no-underline">On hand</abbr>, right: true },
               { label: <abbr title="Promised to orders that have not shipped" className="no-underline">Reserved</abbr>, right: true },
               { label: <abbr title="On hand minus reserved: can be sold now" className="no-underline">Available</abbr>, right: true },
               { label: <abbr title="Sold, but not arrived yet" className="no-underline">Waiting</abbr>, right: true },
               "Status", { label: <span className="sr-only">Actions</span> },
             ]}
           >
-            {items.map((row) => (
-              <tr key={row.variantId} className={row.available === 0 ? "bg-[#f8dfd6]/70" : row.available <= row.lowStockThreshold ? "bg-[#fbecc8]/60" : ""}>
-                <td>
-                  <span className="flex items-center gap-3">
-                    <Thumb src={row.image} />
-                    <span>
-                      <Link to={`/products/${row.productId}`} className="font-bold hover:underline">{row.name}</Link>, {row.size}
-                      <span className="block text-xs text-umber">
-                        {row.sku}
-                        {row.productStatus !== "active" && ` · ${row.productStatus}`}
-                        {!row.isActive && " · size removed"}
+            {byProduct(items).flatMap((sizes) =>
+              sizes.map((row, index) => (
+                <tr
+                  key={row.variantId}
+                  className={`[&>td]:py-2! ${index ? "" : "border-forest/25!"} ${row.available === 0 ? "[&>td:not([rowspan])]:bg-[#f8dfd6]/70" : row.available <= row.lowStockThreshold ? "[&>td:not([rowspan])]:bg-[#fbecc8]/60" : ""}`}
+                >
+                  {index === 0 && (
+                    <td rowSpan={sizes.length} className="align-top">
+                      <span className="flex items-start gap-3 max-sm:w-28 max-sm:flex-col max-sm:gap-1.5">
+                        <Thumb src={row.image} className={sizes.length > 1 ? "size-16" : "size-10"} />
+                        <span className="leading-snug">
+                          <Link to={`/products/${row.productId}`} className="font-bold hover:underline">{row.name}</Link>
+                          <span className="block text-xs text-umber">
+                            {row.category}
+                            {row.productStatus !== "active" && ` · ${row.productStatus}`}
+                          </span>
+                        </span>
                       </span>
+                    </td>
+                  )}
+                  <td className="leading-snug whitespace-nowrap">
+                    <strong>{row.size}</strong>
+                    <span className="block text-xs text-umber">
+                      {row.sku}
+                      {!row.isActive && " · size removed"}
                     </span>
-                  </span>
-                </td>
-                <td className="text-right tabular-nums">{row.onHand}</td>
-                <td className="text-right text-umber tabular-nums">{row.reserved}</td>
-                <td className="text-right text-base font-extrabold tabular-nums">
-                  {row.available}
-                  {row.available <= row.lowStockThreshold && <span className="block text-xs font-normal whitespace-nowrap text-umber">alert at {row.lowStockThreshold}</span>}
-                </td>
-                <td className="text-right tabular-nums">{row.waiting || <span className="text-umber">0</span>}</td>
-                <td><StockBadge row={row} /></td>
-                <td>
-                  <span className="flex justify-end gap-1">
-                    <Button onClick={() => setOpen({ what: "change", row })}>Change stock</Button>
-                    <Button look="quiet" aria-label={`Settings of ${row.name}, ${row.size}`} title="Low stock, backorder, pre-order" className="px-2" onClick={() => setOpen({ what: "settings", row })}>
-                      <SlidersHorizontal />
-                    </Button>
-                    <Button look="quiet" aria-label={`History of ${row.name}, ${row.size}`} title="History" className="px-2" onClick={() => setOpen({ what: "history", row })}>
-                      <History />
-                    </Button>
-                  </span>
-                </td>
-              </tr>
-            ))}
+                  </td>
+                  <td className="text-right tabular-nums">{row.onHand}</td>
+                  <td className="text-right text-umber tabular-nums">{row.reserved}</td>
+                  <td className="text-right text-base font-extrabold tabular-nums">
+                    {row.available}
+                    {row.available <= row.lowStockThreshold && <span className="block text-xs font-normal whitespace-nowrap text-umber">alert at {row.lowStockThreshold}</span>}
+                  </td>
+                  <td className="text-right tabular-nums">{row.waiting || <span className="text-umber">0</span>}</td>
+                  <td><StockBadge row={row} /></td>
+                  <td>
+                    <span className="flex justify-end gap-1">
+                      <Button onClick={() => setOpen({ what: "change", row })}>Change stock</Button>
+                      <Button look="quiet" aria-label={`Settings of ${row.name}, ${row.size}`} title="Low stock, backorder, pre-order" className="px-2" onClick={() => setOpen({ what: "settings", row })}>
+                        <SlidersHorizontal />
+                      </Button>
+                      <Button look="quiet" aria-label={`History of ${row.name}, ${row.size}`} title="History" className="px-2" onClick={() => setOpen({ what: "history", row })}>
+                        <History />
+                      </Button>
+                    </span>
+                  </td>
+                </tr>
+              )),
+            )}
           </Table>
         </Load>
         <Pager meta={meta} onPage={(next) => set({ page: next })} />

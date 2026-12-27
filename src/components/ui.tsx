@@ -32,7 +32,8 @@ export const Input = ({ className = "", ...props }: ComponentProps<"input">) => 
 export const Textarea = ({ className = "", ...props }: ComponentProps<"textarea">) => (
   <textarea rows={3} {...props} className={`${field} py-2 ${className}`} />
 );
-export const Select = ({ className = "", ...props }: ComponentProps<"select">) => <select {...props} className={`${field} h-10 ${className}`} />;
+/** A real select, so forms and the keyboard work as usual. The look of its list is in index.css. */
+export const Select = ({ className = "", ...props }: ComponentProps<"select">) => <select {...props} className={`dropdown ${field} h-10 pr-10 ${className}`} />;
 export const Field = ({ label, hint, children, className = "" }: { label: string; hint?: ReactNode; children: ReactNode; className?: string }) => (
   <label className={`flex min-w-0 flex-col gap-1 ${className}`}>
     <span className="text-[13px] font-semibold">{label}</span>
