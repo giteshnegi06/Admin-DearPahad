@@ -25,6 +25,10 @@ export const Button = ({ look = "plain", busy, className = "", children, ...prop
     {children}
   </button>
 );
+/** Only an icon. Its name is read aloud, and shows when the mouse rests on it. */
+export const IconButton = ({ label, danger, className = "", ...props }: Omit<ButtonProps, "look"> & { label: string; danger?: boolean }) => (
+  <Button look="quiet" title={label} aria-label={label} {...props} className={`w-10 px-0! [&_svg]:size-4.5 ${danger ? "hover:bg-rust/10! hover:text-rust!" : ""} ${className}`} />
+);
 
 const field =
   "w-full rounded-xl border border-forest/20 bg-white/80 px-3.5 text-ink placeholder:text-umber/80 focus:bg-white disabled:bg-linen disabled:text-umber";

@@ -138,6 +138,10 @@ export const api = createApi({
       query: ({ id, status }) => ({ url: `/products/${id}/status`, method: "PATCH", body: { status } }),
       invalidatesTags: ["Product", "Stock", "Category", "Dashboard"],
     }),
+    deleteProduct: b.mutation<unknown, string>({
+      query: (id) => ({ url: `/products/${id}`, method: "DELETE" }),
+      invalidatesTags: (_, error) => (error ? [] : ["Product", "Stock", "Category", "Dashboard"]),
+    }),
     upload: b.mutation<{ src: string }[], File[]>({
       query: (files) => {
         const body = new FormData();
@@ -155,9 +159,9 @@ export const api = createApi({
       query: ({ id, body }) => ({ url: id ? `/categories/${id}` : "/categories", method: id ? "PUT" : "POST", body }),
       invalidatesTags: (_, error) => (error ? [] : ["Category", "Product"]),
     }),
-    deleteCategory: b.mutation<unknown, string>({
-      query: (id) => ({ url: `/categories/${id}`, method: "DELETE" }),
-      invalidatesTags: (_, error) => (error ? [] : ["Category"]),
+    deleteCategory: b.mutation<unknown, { id: string; moveTo?: string }>({
+      query: ({ id, moveTo }) => ({ url: `/categories/${id}`, method: "DELETE", params: params({ moveTo }) }),
+      invalidatesTags: (_, error) => (error ? [] : ["Category", "Product", "Stock"]),
     }),
 
     returns: b.query<T.Page<T.ReturnRequest>, Query>({
@@ -198,6 +202,10 @@ export const api = createApi({
       providesTags: ["Notice"],
     }),
     /** Without an id: all of them. */
+    deleteNotice: b.mutation<unknown, string>({
+      query: (id) => ({ url: `/notifications/${id}`, method: "DELETE" }),
+      invalidatesTags: ["Notice"],
+    }),
     readNotice: b.mutation<unknown, string | void>({
       query: (id) => ({ url: id ? `/notifications/${id}/read` : "/notifications/read-all", method: "PATCH" }),
       invalidatesTags: ["Notice"],

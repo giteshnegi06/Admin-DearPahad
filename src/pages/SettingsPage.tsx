@@ -1,9 +1,10 @@
+import { Ban, CircleCheck, KeyRound, Pencil, Trash2 } from "lucide-react";
 import { type FormEvent, type ReactNode, useState } from "react";
 import { api } from "../app/api";
 import { userChanged } from "../app/session";
 import { useAppDispatch, useMe } from "../app/store";
 import type { DeliveryRule, Settings, Staff } from "../app/types";
-import { Badge, Button, Card, Check, Field, FormDialog, Input, Load, PageHead, Pager, Select, Table, Tabs, useAction, useFilters } from "../components/ui";
+import { Badge, Button, Card, Check, Field, FormDialog, IconButton, Input, Load, PageHead, Pager, Select, Table, Tabs, useAction, useFilters } from "../components/ui";
 import { dayTime } from "../lib/format";
 
 const tabs = [
@@ -114,11 +115,14 @@ function ShopForm({ settings, canChange }: { settings: Settings; canChange: bool
 }
 const Grid = ({ children }: { children: ReactNode }) => <div className="grid gap-4 p-4 sm:grid-cols-2">{children}</div>;
 
+/** The first and the last PIN code of an area: 171 stands for 171000 – 171999. */
+const pinRange = (prefix: string) => (prefix.length === 6 ? prefix : `${prefix.padEnd(6, "0")} – ${prefix.padEnd(6, "9")}`);
+
 function DeliveryAreas({ canChange }: { canChange: boolean }) {
   const query = api.useDeliveryRulesQuery();
   const [save] = api.useSaveDeliveryRuleMutation();
   const [remove] = api.useDeleteDeliveryRuleMutation();
-  const run = useAction();
+  const [deleting, setDeleting] = useState<DeliveryRule | null>(null);
   const [open, setOpen] = useState<DeliveryRule | "new" | null>(null);
   const rule = open === "new" ? undefined : open;
   return (
@@ -130,15 +134,15 @@ function DeliveryAreas({ canChange }: { canChange: boolean }) {
         <Table columns={["PIN codes", "Area", "Delivery", "Cash on delivery", ""]}>
           {query.data?.map((item) => (
             <tr key={item.prefix}>
-              <td className="font-bold tabular-nums">{item.prefix.padEnd(6, "·")}</td>
+              <td className="text-base font-bold whitespace-nowrap tabular-nums">{pinRange(item.prefix)}</td>
               <td>{item.label}</td>
               <td>{!item.isServiceable ? <Badge tone="red">No</Badge> : item.isRemote ? <Badge tone="amber">Remote</Badge> : <Badge tone="green">Normal</Badge>}</td>
               <td>{item.codAllowed ? "Yes" : "No"}</td>
               <td>
                 {canChange && (
                   <span className="flex justify-end gap-1">
-                    <Button look="quiet" onClick={() => setOpen(item)}>Change</Button>
-                    <Button look="quiet" onClick={() => run(remove(item.prefix).unwrap(), `${item.label} was deleted.`)}>Delete</Button>
+                    <IconButton label={`Change ${item.label}`} onClick={() => setOpen(item)}><Pencil /></IconButton>
+                    <IconButton danger label={`Delete ${item.label}`} onClick={() => setDeleting(item)}><Trash2 /></IconButton>
                   </span>
                 )}
               </td>
@@ -146,6 +150,11 @@ function DeliveryAreas({ canChange }: { canChange: boolean }) {
           ))}
         </Table>
       </Load>
+      {deleting && (
+        <FormDialog danger title={`Delete ${deleting.label}?`} submit="Delete" onClose={() => setDeleting(null)} onSubmit={() => remove(deleting.prefix).unwrap()}>
+          <p>The PIN codes {pinRange(deleting.prefix)} then follow the normal rules, or those of a wider area.</p>
+        </FormDialog>
+      )}
       {open && (
         <FormDialog
           title={rule ? rule.label : "New area"}
@@ -158,7 +167,7 @@ function DeliveryAreas({ canChange }: { canChange: boolean }) {
             }).unwrap()
           }
         >
-          <Field label="PIN codes starting with" hint="1 to 6 digits">
+          <Field label="PIN codes starting with" hint="1 to 6 digits. 171 means 171000 – 171999.">
             <Input name="prefix" required inputMode="numeric" pattern="[1-9][0-9]{0,5}" title="1 to 6 digits" disabled={Boolean(rule)} defaultValue={rule?.prefix} />
           </Field>
           <Field label="Name of the area"><Input name="label" required maxLength={80} defaultValue={rule?.label} /></Field>
@@ -214,10 +223,13 @@ function StaffList() {
                 <td>
                   {person.id !== me?.id && (
                     <span className="flex justify-end gap-1">
-                      <Button look="quiet" onClick={() => setResetting(person)}>New password</Button>
-                      <Button look="quiet" onClick={() => run(change({ id: person.id, status: person.status === "active" ? "blocked" : "active" }).unwrap(), person.status === "active" ? "The person is blocked." : "The person can sign in again.")}>
-                        {person.status === "active" ? "Block" : "Unblock"}
-                      </Button>
+                      <IconButton label={`New password for ${person.name}`} onClick={() => setResetting(person)}><KeyRound /></IconButton>
+                      <IconButton
+                        danger={person.status === "active"} label={`${person.status === "active" ? "Block" : "Unblock"} ${person.name}`}
+                        onClick={() => run(change({ id: person.id, status: person.status === "active" ? "blocked" : "active" }).unwrap(), person.status === "active" ? "The person is blocked." : "The person can sign in again.")}
+                      >
+                        {person.status === "active" ? <Ban /> : <CircleCheck />}
+                      </IconButton>
                     </span>
                   )}
                 </td>

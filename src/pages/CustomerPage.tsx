@@ -1,8 +1,9 @@
+import { Ban, CircleCheck } from "lucide-react";
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { api } from "../app/api";
 import type { Customer } from "../app/types";
-import { Badge, Button, Card, FormDialog, Load, OrderBadge, PageHead, PaymentBadge, Table, useAction } from "../components/ui";
+import { Badge, Card, FormDialog, IconButton, Load, OrderBadge, PageHead, PaymentBadge, Table, useAction } from "../components/ui";
 import { day, dayTime, rupees } from "../lib/format";
 
 export default function CustomerPage() {
@@ -20,9 +21,9 @@ function Content({ customer }: { customer: Customer }) {
     <div className="flex flex-col gap-5">
       <PageHead title={<span className="flex items-center gap-2.5">{customer.name || "No name yet"}{blocked && <Badge tone="red">Blocked</Badge>}</span>}>
         {blocked ? (
-          <Button onClick={() => run(setStatus({ id: customer.id, status: "active" }).unwrap(), "The customer can sign in again.")}>Unblock</Button>
+          <IconButton onClick={() => run(setStatus({ id: customer.id, status: "active" }).unwrap(), "The customer can sign in again.")} label="Unblock"><CircleCheck /></IconButton>
         ) : (
-          <Button onClick={() => setAsking(true)}>Block</Button>
+          <IconButton danger label="Block" onClick={() => setAsking(true)}><Ban /></IconButton>
         )}
       </PageHead>
       <div className="grid items-start gap-5 xl:grid-cols-[2fr_1fr]">
@@ -68,11 +69,16 @@ function Content({ customer }: { customer: Customer }) {
           </Card>
         </div>
       </div>
-      {asking && (
-        <FormDialog danger title={`Block ${customer.name || "this customer"}?`} submit="Block" onClose={() => setAsking(false)} onSubmit={() => setStatus({ id: customer.id, status: "blocked" }).unwrap()}>
-          <p>They are signed out everywhere at once and cannot sign in or order any more. Their open orders stay as they are. You can unblock them at any time.</p>
-        </FormDialog>
-      )}
+      {asking && <BlockDialog customer={customer} onClose={() => setAsking(false)} />}
     </div>
+  );
+}
+
+export function BlockDialog({ customer, onClose }: { customer: { id: string; name: string | null }; onClose: () => void }) {
+  const [setStatus] = api.useCustomerStatusMutation();
+  return (
+    <FormDialog danger title={`Block ${customer.name || "this customer"}?`} submit="Block" onClose={onClose} onSubmit={() => setStatus({ id: customer.id, status: "blocked" }).unwrap()}>
+      <p>They are signed out everywhere at once and cannot sign in or order any more. Their open orders stay as they are. You can unblock them at any time.</p>
+    </FormDialog>
   );
 }

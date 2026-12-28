@@ -1,11 +1,11 @@
-import { History, PackagePlus, SlidersHorizontal } from "lucide-react";
+import { History, PackagePlus, Pencil, SlidersHorizontal } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 import { api } from "../app/api";
 import type { MovementType, SalePolicy, StockRow } from "../app/types";
 import DateInput from "../components/DateInput";
 import {
-  Badge, Button, Card, Dialog, DownloadButton, Field, FormDialog, Input, Load, PageHead, Pager, SearchBox, Select, Table, Tabs, Thumb, type Tone, useFilters,
+  Badge, Button, Card, Dialog, DownloadButton, Field, FormDialog, IconButton, Input, Load, PageHead, Pager, SearchBox, Select, Table, Tabs, Thumb, type Tone, useFilters,
 } from "../components/ui";
 import { byProduct, day, dayTime, plural } from "../lib/format";
 
@@ -91,13 +91,13 @@ export default function InventoryPage() {
                   <td><StockBadge row={row} /></td>
                   <td>
                     <span className="flex justify-end gap-1">
-                      <Button onClick={() => setOpen({ what: "change", row })}>Change stock</Button>
-                      <Button look="quiet" aria-label={`Settings of ${row.name}, ${row.size}`} title="Low stock, backorder, pre-order" className="px-2" onClick={() => setOpen({ what: "settings", row })}>
+                      <IconButton label={`Change stock of ${row.name}, ${row.size}`} onClick={() => setOpen({ what: "change", row })}><Pencil /></IconButton>
+                      <IconButton label={`Low stock, backorder and pre-order of ${row.name}, ${row.size}`} onClick={() => setOpen({ what: "settings", row })}>
                         <SlidersHorizontal />
-                      </Button>
-                      <Button look="quiet" aria-label={`History of ${row.name}, ${row.size}`} title="History" className="px-2" onClick={() => setOpen({ what: "history", row })}>
+                      </IconButton>
+                      <IconButton label={`History of ${row.name}, ${row.size}`} onClick={() => setOpen({ what: "history", row })}>
                         <History />
-                      </Button>
+                      </IconButton>
                     </span>
                   </td>
                 </tr>

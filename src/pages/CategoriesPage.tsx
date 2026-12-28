@@ -1,16 +1,25 @@
-import { Plus } from "lucide-react";
+import { Ban, CircleCheck, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 import { api } from "../app/api";
 import type { Category } from "../app/types";
 import ImageInput from "../components/ImageInput";
-import { Badge, Button, Card, Check, Field, FormDialog, Input, Load, PageHead, Table, Textarea, Thumb, useAction } from "../components/ui";
+import { Badge, Button, Card, Check, Field, FormDialog, IconButton, Input, Load, PageHead, Select, Table, Textarea, Thumb, useAction } from "../components/ui";
 
 export default function CategoriesPage() {
   const query = api.useCategoriesQuery();
   const [open, setOpen] = useState<Category | "new" | null>(null);
-  const [remove] = api.useDeleteCategoryMutation();
+  const [deleting, setDeleting] = useState<Category | null>(null);
+  const [save, saving] = api.useSaveCategoryMutation();
   const run = useAction();
+  /** Shows a category in the shop, or hides it. The rest of it stays as it is. */
+  const toggle = ({ id, productCount, ...category }: Category) => {
+    const isActive = !category.isActive;
+    return run(
+      save({ id, body: { ...category, isActive } }).unwrap(),
+      isActive ? `${category.name} is shown in the shop again.` : `${category.name} and its products are hidden in the shop.`,
+    );
+  };
   return (
     <>
       <PageHead title="Categories">
@@ -31,10 +40,11 @@ export default function CategoriesPage() {
                 <td><Badge tone={category.isActive ? "green" : "gray"}>{category.isActive ? "Yes" : "Hidden"}</Badge></td>
                 <td>
                   <span className="flex justify-end gap-1">
-                    <Button onClick={() => setOpen(category)}>Change</Button>
-                    {!category.productCount && (
-                      <Button look="quiet" onClick={() => run(remove(category.id).unwrap(), `${category.name} was deleted.`)}>Delete</Button>
-                    )}
+                    <IconButton label={`Change ${category.name}`} onClick={() => setOpen(category)}><Pencil /></IconButton>
+                    <IconButton label={`${category.isActive ? "Disable" : "Enable"} ${category.name}`} disabled={saving.isLoading} onClick={() => toggle(category)}>
+                      {category.isActive ? <Ban /> : <CircleCheck />}
+                    </IconButton>
+                    <IconButton danger label={`Delete ${category.name}`} onClick={() => setDeleting(category)}><Trash2 /></IconButton>
                   </span>
                 </td>
               </tr>
@@ -43,7 +53,39 @@ export default function CategoriesPage() {
         </Load>
       </Card>
       {open && <Editor category={open === "new" ? undefined : open} position={query.data?.length ?? 0} onClose={() => setOpen(null)} />}
+      {deleting && <DeleteDialog category={deleting} others={(query.data ?? []).filter(({ id }) => id !== deleting.id)} onClose={() => setDeleting(null)} />}
     </>
+  );
+}
+
+/** Every product needs a category, so the products move to another one first. */
+function DeleteDialog({ category, others, onClose }: { category: Category; others: Category[]; onClose: () => void }) {
+  const [remove] = api.useDeleteCategoryMutation();
+  const count = category.productCount;
+  const products = count === 1 ? "1 product" : `${count} products`;
+  return (
+    <FormDialog
+      danger
+      title={`Delete ${category.name}?`}
+      submit="Delete"
+      disabled={count > 0 && !others.length}
+      onClose={onClose}
+      onSubmit={(data) => remove({ id: category.id, moveTo: String(data.get("moveTo") ?? "") || undefined }).unwrap()}
+    >
+      <p>The category is gone for good. To take it out of the shop only for a while, use Disable.</p>
+      {others.length > 0 && (
+        <Field
+          label={count ? `Move its ${products} to` : "Move archived products to"}
+          hint={count ? "No product is deleted. Archived products move too." : "Only needed if archived products are still in this category."}
+        >
+          <Select name="moveTo" required={count > 0} defaultValue="">
+            <option value="">{count ? "Choose a category" : "No archived products"}</option>
+            {others.map(({ id, name, isActive }) => <option key={id} value={id}>{isActive ? name : `${name} (hidden)`}</option>)}
+          </Select>
+        </Field>
+      )}
+      {count > 0 && !others.length && <p>Add another category first, for its {products}.</p>}
+    </FormDialog>
   );
 }
 

@@ -1,10 +1,10 @@
-import { ArrowDown, ArrowUp, ExternalLink, Plus, Trash2 } from "lucide-react";
+import { Archive, ArrowDown, ArrowUp, ExternalLink, Plus, Trash2 } from "lucide-react";
 import { type FormEvent, type ReactNode, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { api } from "../app/api";
 import type { Category, Product, ProductSize } from "../app/types";
 import ImageInput from "../components/ImageInput";
-import { Badge, Button, Card, Check, Field, Input, Load, PageHead, Select, Textarea, Thumb, useAction } from "../components/ui";
+import { Badge, Button, Card, Check, Field, IconButton, Input, Load, PageHead, Select, Textarea, Thumb, useAction } from "../components/ui";
 import { problemOf, storeUrl } from "../lib/format";
 import { PolicyFields } from "./InventoryPage";
 import { statusTexts } from "./ProductsPage";
@@ -80,7 +80,7 @@ function Editor({ id, initial, categories }: { id?: string; initial: Omit<Produc
           </a>
         )}
         {id && initial.status !== "archived" && (
-          <Button onClick={() => run(setStatus({ id, status: "archived" }).unwrap(), "The product is archived.").then((ok) => ok && navigate("/products"))}>Archive</Button>
+          <IconButton label="Move to the archive" onClick={() => run(setStatus({ id, status: "archived" }).unwrap(), "The product is archived.").then((ok) => ok && navigate("/products"))}><Archive /></IconButton>
         )}
         <Button type="submit" look="primary" busy={isLoading}>Save</Button>
       </PageHead>
@@ -150,9 +150,9 @@ function Editor({ id, initial, categories }: { id?: string; initial: Omit<Produc
                         <Input type="number" min={0} step={1} value={size.openingStock ?? 0} onChange={(e) => changeSize(index, { openingStock: Number(e.target.value) })} />
                       </Field>
                     )}
-                    <Button look="quiet" disabled={product.sizes.length === 1} onClick={() => change({ sizes: product.sizes.filter((_, i) => i !== index) })}>
-                      <Trash2 /> Remove
-                    </Button>
+                    <IconButton danger label={`Remove the size ${size.label}`.trim()} disabled={product.sizes.length === 1} onClick={() => change({ sizes: product.sizes.filter((_, i) => i !== index) })}>
+                      <Trash2 />
+                    </IconButton>
                   </div>
                   <details className="mt-1" onInvalidCapture={(event) => (event.currentTarget.open = true)}>
                     <summary className="font-semibold text-umber">Low stock, backorder and pre-order</summary>

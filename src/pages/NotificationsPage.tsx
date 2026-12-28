@@ -1,9 +1,9 @@
-import { Megaphone } from "lucide-react";
+import { Check, Megaphone, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 import { api } from "../app/api";
 import { useMe } from "../app/store";
-import { Button, Card, Field, FormDialog, Input, Load, PageHead, Pager, Tabs, Textarea, useAction, useFilters } from "../components/ui";
+import { Button, Card, Field, FormDialog, IconButton, Input, Load, PageHead, Pager, Tabs, Textarea, useAction, useFilters } from "../components/ui";
 import { dayTime, plural } from "../lib/format";
 
 export default function NotificationsPage() {
@@ -12,6 +12,8 @@ export default function NotificationsPage() {
   const query = api.useNoticesQuery({ unread: get("unread"), page });
   const { items = [], meta } = query.data ?? {};
   const [read, { isLoading }] = api.useReadNoticeMutation();
+  const [remove] = api.useDeleteNoticeMutation();
+  const run = useAction();
   const [writing, setWriting] = useState(false);
   return (
     <>
@@ -39,7 +41,10 @@ export default function NotificationsPage() {
                   <p className="text-umber">{notice.body}</p>
                 </div>
                 <span className="text-xs whitespace-nowrap text-umber">{dayTime(notice.createdAt)}</span>
-                {!notice.readAt && <Button look="quiet" onClick={() => read(notice.id)}>Read</Button>}
+                <span className="-my-1.5 flex shrink-0 justify-end gap-1 sm:w-21">
+                  {!notice.readAt && <IconButton label={`Mark “${notice.title}” as read`} onClick={() => read(notice.id)}><Check /></IconButton>}
+                  <IconButton danger label={`Delete “${notice.title}”`} onClick={() => run(remove(notice.id).unwrap(), "The notification was deleted.")}><Trash2 /></IconButton>
+                </span>
               </li>
             ))}
           </ul>

@@ -1,11 +1,11 @@
-import { Printer } from "lucide-react";
+import { Pencil, Printer } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { Link, useParams } from "react-router";
 import { api } from "../app/api";
 import type { Address, Order, OrderStatus } from "../app/types";
 import PackingSlip, { printSlip } from "../components/PackingSlip";
 import {
-  Badge, Button, Card, Check, Field, FormDialog, Input, Load, methodTexts, OrderBadge, PageHead, PaymentBadge, Select, Textarea, Thumb, useAction,
+  Badge, Button, Card, Check, Field, FormDialog, IconButton, Input, Load, methodTexts, OrderBadge, PageHead, PaymentBadge, Select, Textarea, Thumb, useAction,
 } from "../components/ui";
 import { day, dayTime, rupees } from "../lib/format";
 
@@ -163,7 +163,7 @@ function Content({ order }: { order: Order }) {
           </div>
 
           <div className="flex min-w-0 flex-col gap-5">
-            <Card title="Delivery" action={order.canChangeAddress && <Button look="quiet" onClick={() => setOpen("address")}>Change</Button>}>
+            <Card title="Delivery" action={order.canChangeAddress && <IconButton label="Change the address" onClick={() => setOpen("address")}><Pencil /></IconButton>}>
               <div className="flex flex-col gap-3 p-4">
                 <AddressText address={address} />
                 {order.estimatedDelivery && (
@@ -225,7 +225,7 @@ function Content({ order }: { order: Order }) {
                 ))}
               </div>
             </Card>
-            <Card title="Staff note" action={<Button look="quiet" onClick={() => setOpen("note")}>{order.staffNote ? "Change" : "Add"}</Button>}>
+            <Card title="Staff note" action={<IconButton label={order.staffNote ? "Change the note" : "Add a note"} onClick={() => setOpen("note")}><Pencil /></IconButton>}>
               <p className="p-4 whitespace-pre-line text-umber">{order.staffNote ?? "Only staff can see it."}</p>
             </Card>
           </div>

@@ -1,8 +1,9 @@
-import { Plus } from "lucide-react";
+import { Ban, CircleCheck, Pencil, Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { api } from "../app/api";
-import type { ProductStatus } from "../app/types";
-import { Badge, Button, Card, Load, PageHead, Pager, SearchBox, Select, Table, Tabs, Thumb, type Tone, useAction, useFilters } from "../components/ui";
+import type { Product, ProductStatus } from "../app/types";
+import { Badge, Button, Card, FormDialog, IconButton, Load, PageHead, Pager, SearchBox, Select, Table, Tabs, Thumb, type Tone, useAction, useFilters } from "../components/ui";
 import { rupees } from "../lib/format";
 
 export const statusTexts: Record<ProductStatus, [string, Tone]> = {
@@ -16,6 +17,7 @@ export default function ProductsPage() {
   const query = api.useProductsQuery({ q: get("q"), status: get("status"), categoryId: get("category"), page });
   const { items = [], meta } = query.data ?? {};
   const [setStatus] = api.useProductStatusMutation();
+  const [deleting, setDeleting] = useState<Pick<Product, "id" | "name" | "status"> | null>(null);
   const run = useAction();
   return (
     <>
@@ -58,12 +60,16 @@ export default function ProductsPage() {
                 <td><Badge tone={statusTexts[product.status][1]}>{statusTexts[product.status][0]}</Badge></td>
                 <td className="text-right tabular-nums">{product.priceFrom === null ? "–" : rupees(product.priceFrom)}</td>
                 <td className="text-right tabular-nums">{product.available}</td>
-                <td className="text-right">
-                  {product.status === "active" ? (
-                    <Button onClick={() => run(setStatus({ id: product.id, status: "paused" }).unwrap(), `${product.name} is paused.`)}>Pause</Button>
-                  ) : (
-                    <Button onClick={() => run(setStatus({ id: product.id, status: "active" }).unwrap(), `${product.name} is on sale.`)}>Put on sale</Button>
-                  )}
+                <td>
+                  <span className="flex justify-end gap-1">
+                    <IconButton label={`Change ${product.name}`} onClick={() => navigate(`/products/${product.id}`)}><Pencil /></IconButton>
+                    {product.status === "active" ? (
+                      <IconButton label={`Pause ${product.name}`} onClick={() => run(setStatus({ id: product.id, status: "paused" }).unwrap(), `${product.name} is paused.`)}><Ban /></IconButton>
+                    ) : (
+                      <IconButton label={`Put ${product.name} on sale`} onClick={() => run(setStatus({ id: product.id, status: "active" }).unwrap(), `${product.name} is on sale.`)}><CircleCheck /></IconButton>
+                    )}
+                    <IconButton danger label={`Delete ${product.name}`} onClick={() => setDeleting(product)}><Trash2 /></IconButton>
+                  </span>
                 </td>
               </tr>
             ))}
@@ -71,6 +77,29 @@ export default function ProductsPage() {
         </Load>
         <Pager meta={meta} onPage={(next) => set({ page: next })} />
       </Card>
+      {deleting && <DeleteDialog product={deleting} onClose={() => setDeleting(null)} />}
     </>
+  );
+}
+
+/** The first delete moves a product to the archive, the second one removes it for good. */
+function DeleteDialog({ product: { id, name, status }, onClose }: { product: Pick<Product, "id" | "name" | "status">; onClose: () => void }) {
+  const [setStatus] = api.useProductStatusMutation();
+  const [remove] = api.useDeleteProductMutation();
+  const forGood = status === "archived";
+  return (
+    <FormDialog
+      danger
+      title={forGood ? `Delete ${name} for good?` : `Delete ${name}?`}
+      submit={forGood ? "Delete for good" : "Delete"}
+      onClose={onClose}
+      onSubmit={() => (forGood ? remove(id).unwrap() : setStatus({ id, status: "archived" }).unwrap())}
+    >
+      <p>
+        {forGood
+          ? "Its sizes, photos and stock history go with it. This cannot be undone. A product that was ever ordered stays in the archive."
+          : "It leaves the shop and this list. You find it under Archived, where you can bring it back or delete it for good."}
+      </p>
+    </FormDialog>
   );
 }
